@@ -284,7 +284,7 @@
           <button type="button" class="btn" id="btn-portal-switch-user" style="width:auto; padding:8px 16px; font-size:0.85rem; background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; font-weight:600; cursor:pointer;" onclick="promptSwitchStudent()">
             👤 Ganti Siswa / Kelas
           </button>
-          <button type="button" class="btn" id="btn-portal-refresh" style="width:auto; padding:8px 14px; font-size:0.85rem; background:rgba(139,61,255,0.1); color:var(--primary, #8B3DFF); border:1px solid rgba(139,61,255,0.2); font-weight:600; cursor:pointer;" onclick="refreshPortalTasks()">
+          <button type="button" class="btn" id="btn-portal-refresh" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#EEF2FF; color:#3730A3; border:1px solid #C7D2FE; font-weight:600; cursor:pointer;" onclick="refreshPortalTasks()">
             🔄 Segarkan
           </button>
         </div>
@@ -292,17 +292,17 @@
 
       <!-- PORTAL STATS ROW -->
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:20px; padding-top:16px; border-top:1px dashed var(--border-color, #E2E8F0);">
-        <div style="background:rgba(245,158,11,0.08); border:1px solid #FCD34D; border-radius:12px; padding:12px 16px;">
+        <div style="background:#FFFBEB; border:1px solid #FCD34D; border-radius:12px; padding:12px 16px;">
           <div style="font-size:0.8rem; color:#B45309; font-weight:600;">⏳ Tugas Belum Selesai</div>
           <div id="portal-pending-count" style="font-size:1.6rem; font-weight:800; color:#D97706; margin-top:2px;">0</div>
         </div>
-        <div style="background:rgba(16,185,129,0.08); border:1px solid #6EE7B7; border-radius:12px; padding:12px 16px;">
+        <div style="background:#ECFDF5; border:1px solid #6EE7B7; border-radius:12px; padding:12px 16px;">
           <div style="font-size:0.8rem; color:#047857; font-weight:600;">✅ Tugas Selesai</div>
           <div id="portal-completed-count" style="font-size:1.6rem; font-weight:800; color:#059669; margin-top:2px;">0</div>
         </div>
-        <div style="background:rgba(139,61,255,0.08); border:1px solid rgba(139,61,255,0.2); border-radius:12px; padding:12px 16px;">
-          <div style="font-size:0.8rem; color:var(--primary, #8B3DFF); font-weight:600;">📚 Total Tugas</div>
-          <div id="portal-total-count" style="font-size:1.6rem; font-weight:800; color:var(--primary, #8B3DFF); margin-top:2px;">0</div>
+        <div style="background:#EEF2FF; border:1px solid #C7D2FE; border-radius:12px; padding:12px 16px;">
+          <div style="font-size:0.8rem; color:#4338CA; font-weight:600;">📚 Total Tugas</div>
+          <div id="portal-total-count" style="font-size:1.6rem; font-weight:800; color:#3730A3; margin-top:2px;">0</div>
         </div>
       </div>
     </div>
@@ -356,7 +356,7 @@
       </div>
       <h2>Mulai Tugas</h2>
       <p style="margin-bottom: 12px; color: #5E6A75;" id="login-info">Memuat data tugas...</p>
-      <div id="login-best-score-info" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg, rgba(16,185,129,0.08), rgba(245,158,11,0.08)); border:1.5px solid #FCD34D; font-size:0.88rem; color:#0E1318;"></div>
+      <div id="login-best-score-info" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:10px; background:#FFFBEB; border:1.5px solid #F59E0B; font-size:0.88rem; color:#78350F;"></div>
       
       <select id="class-select-student" class="student-select" style="display:none; margin-bottom:12px;">
         <option value="">-- 1. Pilih Kelas --</option>
@@ -480,18 +480,18 @@
         <div class="star-badge-text" id="star-badge-text"></div>
         <p style="color:var(--text-muted); margin-bottom:12px;">Kamu telah menyelesaikan semua tugas.</p>
 
-        <div id="finish-score-card" style="display:none; margin:12px 0 14px 0; padding:14px 16px; border-radius:14px; background:linear-gradient(135deg, rgba(139,61,255,0.06), rgba(16,185,129,0.06)); border:1.5px solid var(--border-color, #E2E8F0); text-align:center;">
+        <div id="finish-score-card" style="display:none; margin:12px 0 14px 0; padding:14px 16px; border-radius:14px; background:#F8FAFC; border:1.5px solid #CBD5E1; color:#1E293B; text-align:center;">
           <div style="display:flex; justify-content:space-around; align-items:center; gap:10px; flex-wrap:wrap;">
             <div>
-              <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px;">Nilai Kali Ini</div>
-              <div id="finish-current-score" style="font-size:2.1rem; font-weight:900; color:var(--primary); line-height:1.1; margin-top:2px;">-</div>
-              <div id="finish-current-meta" style="font-size:0.76rem; color:var(--text-muted); margin-top:3px;">KKM: 70 • Maks: 95</div>
+              <div style="font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.4px;">Nilai Kali Ini</div>
+              <div id="finish-current-score" style="font-size:2.1rem; font-weight:900; color:#4338CA; line-height:1.1; margin-top:2px;">-</div>
+              <div id="finish-current-meta" style="font-size:0.76rem; color:#475569; margin-top:3px;">KKM: 70 • Maks: 95</div>
             </div>
-            <div style="width:1px; height:48px; background:var(--border-color, #E2E8F0);"></div>
+            <div style="width:1px; height:48px; background:#CBD5E1;"></div>
             <div>
               <div style="font-size:0.75rem; font-weight:700; color:#B45309; text-transform:uppercase; letter-spacing:0.4px;">🏆 Best Score Tersimpan</div>
               <div id="finish-best-score" style="font-size:2.1rem; font-weight:900; color:#059669; line-height:1.1; margin-top:2px;">-</div>
-              <div id="finish-best-meta" style="font-size:0.76rem; color:var(--text-muted); margin-top:3px;">Menyimpan ke sistem...</div>
+              <div id="finish-best-meta" style="font-size:0.76rem; color:#475569; margin-top:3px;">Menyimpan ke sistem...</div>
             </div>
           </div>
           <div id="finish-best-banner" style="display:none; margin-top:10px; padding:6px 10px; border-radius:8px; font-size:0.8rem; font-weight:700;"></div>
@@ -503,9 +503,9 @@
         </div>
         
         <div id="finish-options" style="display:none; margin-top: 20px; flex-direction: column; gap: 12px;">
-          <button class="btn" id="btn-show-leaderboard" style="background:#00C4CC;">🏆 Papan Peringkat</button>
-          <button class="btn" id="btn-restart" style="background:#FFA500;">🔄 Kerjakan Lagi</button>
-          <button class="btn" id="btn-portal" style="background:var(--primary, #8B3DFF); color:white;" onclick="returnToStudentPortal()">🏠 Beranda Siswa</button>
+          <button class="btn" id="btn-show-leaderboard" style="background:#0891B2; color:#FFFFFF;">🏆 Papan Peringkat</button>
+          <button class="btn" id="btn-restart" style="background:#D97706; color:#FFFFFF;">🔄 Kerjakan Lagi</button>
+          <button class="btn" id="btn-portal" style="color:#FFFFFF;" onclick="returnToStudentPortal()">🏠 Beranda Siswa</button>
           <button class="btn" id="btn-close" style="background:#ef4444;">🚪 Selesai</button>
         </div>
         
@@ -532,7 +532,7 @@
       <div id="thank-you-msg" style="display:none; margin-top: 10px; padding: 20px 0;">
         <h1 style="font-size: 5rem; color: var(--primary); margin: 0; line-height: 1;">感恩</h1>
         <p style="font-size: 1.8rem; color: var(--text-muted); margin-top: 10px; font-weight: bold;">gǎn ēn</p>
-        <button class="btn" style="background:var(--primary, #8B3DFF); color:white; margin-top:24px; font-weight:bold;" onclick="returnToStudentPortal()">🏠 Kembali ke Beranda Siswa</button>
+        <button class="btn" style="color:#FFFFFF; margin-top:24px; font-weight:bold;" onclick="returnToStudentPortal()">🏠 Kembali ke Beranda Siswa</button>
       </div>
     </div>
   </div>
@@ -1295,14 +1295,14 @@
         const attemptsCount = (bestInfo && bestInfo.attemptsCount) ? bestInfo.attemptsCount : 1;
 
         if (curEl) {
-            curEl.innerHTML = `${curScore}<span style="font-size:1rem; font-weight:700; color:var(--text-muted);"> / 95</span>`;
+            curEl.innerHTML = `${curScore}<span style="font-size:1rem; font-weight:700; color:#64748B;"> / 95</span>`;
         }
         if (curMetaEl) {
             const tierTxt = (scoreObj.tier && scoreObj.tier.label) ? scoreObj.tier.label : '';
             curMetaEl.textContent = `${tierTxt} • Akurasi ${scoreObj.accuracyPct || 0}%`;
         }
         if (bestEl) {
-            bestEl.innerHTML = `${effectiveBest}<span style="font-size:1rem; font-weight:700; color:var(--text-muted);"> / 95</span>`;
+            bestEl.innerHTML = `${effectiveBest}<span style="font-size:1rem; font-weight:700; color:#64748B;"> / 95</span>`;
         }
         if (bestMetaEl) {
             if (isSavingPending) {
@@ -2769,7 +2769,7 @@
              card.innerHTML = `
                 <div style="flex:1; min-width:260px;">
                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-                      ${t.is_remedial ? `<span style="background:#FEF3C7; color:#D97706; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px;">🔁 Remedial</span>` : `<span style="background:#EDE9FE; color:var(--primary, #8B3DFF); font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px;">📝 Tugas Reguler</span>`}
+                      ${t.is_remedial ? `<span style="background:#FEF3C7; color:#D97706; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px;">🔁 Remedial</span>` : `<span style="background:#EDE9FE; color:#5B21B6; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px;">📝 Tugas Reguler</span>`}
                       ${t.is_completed ? `<span style="background:#ECFDF5; color:#059669; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px; border:1px solid #A7F3D0;">✅ Selesai (${t.completions_count}x dikerjakan)</span>${(t.best_score !== null && t.best_score !== undefined) ? `<span style="background:#FEF3C7; color:#B45309; font-size:0.76rem; font-weight:800; padding:2px 9px; border-radius:6px; border:1px solid #FCD34D;">🏆 Best Score: ${t.best_score} / 95</span>` : ''}` : `<span style="background:#FFFBEB; color:#B45309; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px; border:1px solid #FDE68A;">⏳ Belum Selesai</span>`}
                       <span style="font-size:0.75rem; color:#94A3B8;">ID: ${t.id}</span>
                    </div>
@@ -2786,11 +2786,11 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                    ${t.is_completed ? `
-                      <button type="button" class="btn" style="width:auto; padding:10px 20px; font-size:0.9rem; font-weight:bold; background:#F8FAFC; color:var(--primary, #8B3DFF); border:1.5px solid var(--primary, #8B3DFF); border-radius:10px; cursor:pointer;" onclick="launchTaskFromPortal('${t.id}')">
+                      <button type="button" class="btn" style="width:auto; padding:10px 20px; font-size:0.9rem; font-weight:bold; background:#FFFFFF; color:#1E293B; border:1.5px solid #CBD5E1; border-radius:10px; cursor:pointer;" onclick="launchTaskFromPortal('${t.id}')">
                          🔄 Latihan Ulang
                       </button>
                    ` : `
-                      <button type="button" class="btn" style="width:auto; padding:10px 22px; font-size:0.92rem; font-weight:bold; background:linear-gradient(135deg, var(--primary, #8B3DFF), #6D28D9); color:white; border:none; border-radius:10px; box-shadow:0 4px 14px rgba(139,61,255,0.3); cursor:pointer;" onclick="launchTaskFromPortal('${t.id}')">
+                      <button type="button" class="btn" style="width:auto; padding:10px 22px; font-size:0.92rem; font-weight:bold; color:#FFFFFF; border:none; border-radius:10px; cursor:pointer;" onclick="launchTaskFromPortal('${t.id}')">
                          🚀 Mulai Kerjakan
                       </button>
                    `}

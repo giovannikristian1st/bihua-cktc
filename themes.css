@@ -11,7 +11,7 @@
     --text-muted: #64748B;
     --primary: #8B3DFF;
     --primary-dark: #00C4CC;
-    --primary-gradient: linear-gradient(135deg, #8B3DFF, #00C4CC);
+    --primary-gradient: linear-gradient(135deg, #7C3AED, #0E7490);
     --border-color: #E2E8F0;
     --card-shadow: 0 10px 25px -5px rgba(139, 61, 255, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
     --btn-shadow: 0 4px 14px rgba(139, 61, 255, 0.25);
@@ -52,6 +52,7 @@
     background-size: 32px 32px;
 }
 .theme-cyberpunk .student-name-display::before { content: "🦾 "; }
+.theme-cyberpunk .btn { background: linear-gradient(135deg, #FF0055, #7928CA); color: #FFFFFF; }
 .theme-cyberpunk .login-card, .theme-cyberpunk .finish-card, .theme-cyberpunk .typing-card, .theme-cyberpunk #writer-target {
     border: 2px solid var(--border-color);
     box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
@@ -115,7 +116,7 @@
     --text-muted: #8E2DE2;
     --primary: #FF007F;
     --primary-dark: #00F0FF;
-    --primary-gradient: linear-gradient(90deg, #FF007F, #7928CA, #00F0FF);
+    --primary-gradient: linear-gradient(135deg, #DB2777, #7928CA);
     --border-color: #FF71CE;
     --card-shadow: 0 12px 35px rgba(215, 109, 119, 0.35);
     --btn-shadow: 0 4px 20px rgba(255, 0, 127, 0.4);
@@ -137,7 +138,7 @@
     --text-muted: #94A3B8;
     --primary: #38BDF8;
     --primary-dark: #818CF8;
-    --primary-gradient: linear-gradient(135deg, #38BDF8, #818CF8, #C084FC);
+    --primary-gradient: linear-gradient(135deg, #0284C7, #4F46E5, #9333EA);
     --border-color: rgba(255, 255, 255, 0.15);
     --card-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.4);
     --btn-shadow: 0 8px 25px rgba(56, 189, 248, 0.35);
@@ -180,6 +181,7 @@
     --grid-center-color: rgba(239, 68, 68, 0.35);
     background-image: repeating-radial-gradient(circle at center, transparent 0, transparent 15px, rgba(245, 158, 11, 0.06) 15px, rgba(245, 158, 11, 0.06) 30px);
 }
+.theme-retrofuturism .btn { background: linear-gradient(135deg, #DC2626, #B45309); color: #FFFFFF; }
 .theme-retrofuturism .student-name-display::before { content: "🚀 "; }
 
 /* 8. RETRO PIXEL (8-Bit Arcade) */
@@ -210,6 +212,7 @@
     border: 3px solid var(--border-color);
     box-shadow: 5px 5px 0px #000000;
 }
+.theme-pixel .btn { background: linear-gradient(180deg, #16A34A, #15803D); color: #FFFFFF; }
 .theme-pixel .student-name-display::before { content: "👾 "; }
 
 /* 9. DARK GOTHIC (Midnight Crimson) */
@@ -266,7 +269,7 @@
     --text-muted: #8C6F5E;
     --primary: #EA580C;
     --primary-dark: #C2410C;
-    --primary-gradient: linear-gradient(135deg, #F97316, #EA580C);
+    --primary-gradient: linear-gradient(135deg, #EA580C, #C2410C);
     --border-color: #FED7AA;
     --card-shadow: 0 8px 25px rgba(234, 88, 12, 0.08);
     --btn-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
@@ -337,7 +340,7 @@
     --text-muted: #64748B;
     --primary: #EC4899;
     --primary-dark: #DB2777;
-    --primary-gradient: linear-gradient(135deg, #F472B6, #EC4899);
+    --primary-gradient: linear-gradient(135deg, #DB2777, #BE185D);
     --border-color: #334155;
     --card-shadow: 5px 5px 0px #334155;
     --btn-shadow: 3px 3px 0px #334155;
@@ -441,7 +444,7 @@
     --text-muted: #4B7A5D;
     --primary: #15803D;
     --primary-dark: #166534;
-    --primary-gradient: linear-gradient(135deg, #22C55E, #15803D);
+    --primary-gradient: linear-gradient(135deg, #15803D, #14532D);
     --border-color: #BBF7D0;
     --card-shadow: 0 10px 25px rgba(21, 128, 61, 0.08);
     --btn-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
