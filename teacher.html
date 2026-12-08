@@ -238,15 +238,247 @@
       pointer-events: none;
     }
 
-    /* Printable worksheet preview grid */
+    /* Printable worksheet preview grid & thin A4 print layout */
     .tianzige-print-box {
       width: 50px; height: 50px; border: 1px solid #D32F2F; position: relative; display: inline-block; margin-right: 6px; margin-bottom: 6px;
     }
-    .tianzige-print-box::before {
-      content:''; position: absolute; left: 0; right: 0; top: 25px; border-top: 1px dashed #FFCDD2;
+    .ws-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1px solid var(--border, #E2E8F0);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
     }
-    .tianzige-print-box::after {
-      content:''; position: absolute; top: 0; bottom: 0; left: 25px; border-left: 1px dashed #FFCDD2;
+    .ws-control-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .ws-control-item select {
+      width: auto !important;
+      padding: 4px 8px !important;
+      font-size: 0.83rem !important;
+      border-radius: 6px !important;
+      border: 1px solid #CBD5E1 !important;
+      font-weight: 600;
+    }
+    .ws-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid #1E293B;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ws-page-title {
+      margin: 0 !important;
+      font-size: 1.15rem !important;
+      line-height: 1.25 !important;
+      font-weight: 800 !important;
+      color: #0F172A !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      background: none !important;
+      -webkit-text-fill-color: #0F172A !important;
+      letter-spacing: normal !important;
+      text-transform: none !important;
+    }
+    .ws-student-fields {
+      font-size: 0.82rem;
+      color: #334155;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 600;
+    }
+    .ws-char-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #E2E8F0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ws-char-info {
+      width: 96px;
+      min-width: 96px;
+      text-align: center;
+      padding-right: 8px;
+      border-right: 1.5px solid #E2E8F0;
+    }
+    .ws-char-main {
+      font-size: 1.95rem;
+      font-weight: bold;
+      color: #0F172A;
+      line-height: 1.05;
+      font-family: 'Kaiti', 'KaiTi', STKaiti, '楷体', serif !important;
+    }
+    .ws-char-py {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #991B1B;
+      font-family: Arial, 'Segoe UI', sans-serif !important;
+      margin-top: 2px;
+    }
+    .ws-char-word {
+      font-size: 0.72rem;
+      color: #475569;
+      font-family: 'Kaiti', 'KaiTi', STKaiti, '楷体', serif !important;
+    }
+    .ws-char-meaning {
+      font-size: 0.7rem;
+      color: #475569;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      line-height: 1.2;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .ws-char-right {
+      flex: 1;
+      min-width: 0;
+    }
+    .ws-bihua-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .ws-bihua-step {
+      width: 22px;
+      height: 22px;
+      border: 1px solid #CBD5E1;
+      border-radius: 2px;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .ws-grid-row {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+    }
+    .ws-grid-row + .ws-grid-row {
+      margin-top: 5px;
+    }
+    .ws-cell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    .ws-pinyin-box {
+      position: relative;
+      width: 100%;
+      height: 26px;
+      border: 1px solid #CBD5E1;
+      border-bottom: none;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ws-pinyin-trace-txt {
+      position: relative;
+      z-index: 2;
+      font-family: Arial, 'Segoe UI', sans-serif !important;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: #9CA3AF;
+      line-height: 1;
+      margin-top: -1px;
+      user-select: none;
+    }
+    .ws-pinyin-trace-txt.lighter {
+      color: #B4BCC8;
+    }
+    .ws-hanzi-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ws-hanzi-trace-char {
+      position: relative;
+      z-index: 2;
+      font-family: 'Kaiti', 'KaiTi', STKaiti, '楷体', serif !important;
+      font-size: 2.15rem;
+      line-height: 1;
+      user-select: none;
+    }
+    .ws-hanzi-trace-char.trace-first { color: #9CA3AF; }
+    .ws-hanzi-trace-char.trace-next { color: #CBD5E1; }
+
+    @page {
+      size: A4 portrait;
+      margin: 6mm 7mm;
+    }
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#worksheet-modal) {
+        display: none !important;
+      }
+      #worksheet-modal,
+      body[class*="theme-teacher-"] #worksheet-modal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      .worksheet-modal-sheet {
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+      }
+      #printable-worksheet-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .ws-char-info {
+        width: 24mm !important;
+        min-width: 24mm !important;
+      }
+      .ws-char-main { font-size: 1.7rem !important; }
+      .ws-bihua-step { width: 5.5mm !important; height: 5.5mm !important; }
+      .ws-pinyin-box { height: 7mm !important; }
+      .ws-hanzi-trace-char { font-size: 1.75rem !important; }
     }
 
     /* Difficult Characters Analysis */
@@ -1779,7 +2011,10 @@
                     <span id="detail-task-info" style="color:var(--text-muted); font-size:0.95rem; font-weight:600;"></span>
                  </div>
               </div>
-              <button class="btn copy-btn" style="width:auto; padding:10px 22px; margin:0; font-weight:bold; font-size:0.95rem; box-shadow:0 2px 8px rgba(0,0,0,0.06); cursor:pointer;" onclick="showView('view-history')">🔙 Kembali ke Riwayat</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                 <button class="btn copy-btn" style="width:auto; padding:10px 18px; margin:0; font-weight:bold; font-size:0.92rem; cursor:pointer;" onclick="printCurrentTaskWorksheet()">🖨️ Cetak Lembar Kerja</button>
+                 <button class="btn copy-btn" style="width:auto; padding:10px 22px; margin:0; font-weight:bold; font-size:0.95rem; box-shadow:0 2px 8px rgba(0,0,0,0.06); cursor:pointer;" onclick="showView('view-history')">🔙 Kembali ke Riwayat</button>
+              </div>
            </div>
         </div>
 
@@ -2123,17 +2358,50 @@
   </div>
 
   <!-- WORKSHEET PRINT MODAL -->
-  <div id="worksheet-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;">
-    <div style="background:white; padding:25px; border-radius:14px; width:95%; max-width:850px; max-height:90vh; overflow-y:auto;">
-       <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">
-          <h2 style="color:var(--primary); margin:0;">🖨️ Lembar Kerja Kaligrafi Tian Zi Ge</h2>
-          <div style="display:flex; gap:10px;">
-             <button class="btn" style="width:auto; padding:8px 18px;" onclick="window.print()">Cetak / Simpan PDF</button>
-             <button class="btn copy-btn" style="width:auto; padding:8px 14px;" onclick="document.getElementById('worksheet-modal').style.display='none'">Tutup</button>
+  <div id="worksheet-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.62); z-index:9999; justify-content:center; align-items:center; padding:12px;">
+    <div class="worksheet-modal-sheet" style="background:#FFFFFF; padding:20px 24px; border-radius:14px; width:96%; max-width:940px; max-height:92vh; overflow-y:auto;">
+       <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+          <h2 style="color:var(--primary); margin:0; font-size:1.25rem;">🖨️ Preview Lembar Kerja Tian Zi Ge (A4 Margin Tipis)</h2>
+          <div style="display:flex; gap:10px; align-items:center;">
+             <button type="button" class="btn" style="width:auto; padding:8px 20px; font-size:0.92rem;" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+             <button type="button" class="btn copy-btn" style="width:auto; padding:8px 14px; font-size:0.92rem;" onclick="document.getElementById('worksheet-modal').style.display='none'">✕ Tutup</button>
           </div>
        </div>
+
+       <div class="no-print ws-controls-bar">
+          <label class="ws-control-item">Kotak/Baris:
+             <select id="ws-opt-cols" onchange="renderPrintableWorksheet()">
+                <option value="10" selected>10 Kotak (Standar A4)</option>
+                <option value="8">8 Kotak (Besar)</option>
+             </select>
+          </label>
+          <label class="ws-control-item">Trace Hanzi:
+             <select id="ws-opt-trace" onchange="renderPrintableWorksheet()">
+                <option value="2">2 Kotak</option>
+                <option value="3" selected>3 Kotak</option>
+                <option value="4">4 Kotak</option>
+                <option value="5">5 Kotak</option>
+             </select>
+          </label>
+          <label class="ws-control-item">Trace Pinyin:
+             <select id="ws-opt-pinyin" onchange="renderPrintableWorksheet()">
+                <option value="match" selected>Sama dengan Trace Hanzi</option>
+                <option value="all">Semua Kotak</option>
+                <option value="empty">Garis Kosong Saja</option>
+             </select>
+          </label>
+          <label class="ws-control-item">Baris/Huruf:
+             <select id="ws-opt-rows" onchange="renderPrintableWorksheet()">
+                <option value="1" selected>1 Baris</option>
+                <option value="2">2 Baris</option>
+             </select>
+          </label>
+          <label class="ws-control-item" style="cursor:pointer;">
+             <input type="checkbox" id="ws-opt-bihua" checked onchange="renderPrintableWorksheet()"> Diagram Urutan Guratan
+          </label>
+       </div>
        
-       <div id="printable-worksheet-content" style="background:#FFFFFF; padding:20px; font-family:'Kaiti', 'KaiTi', STKaiti, serif;">
+       <div id="printable-worksheet-content" style="background:#FFFFFF; padding:6px;">
           <!-- Generated via JS -->
        </div>
     </div>
@@ -3869,11 +4137,210 @@
       setTimeout(() => st.style.display = 'none', 3000);
     });
 
-    // --- WORKSHEET GENERATOR (TIAN ZI GE) ---
+    // --- WORKSHEET GENERATOR (TIAN ZI GE + PINYIN TRACE + BIHUA DIAGRAM) ---
+    window.currentWorksheetState = { title: 'Lembar Latihan Menulis Hanzi & Pinyin', items: [] };
+
+    const WS_VALID_PINYIN = new Set([
+      'a','ai','an','ang','ao','ba','bai','ban','bang','bao','bei','ben','beng','bi','bian','biao','bie','bin','bing','bo','bu',
+      'ca','cai','can','cang','cao','ce','cen','ceng','cha','chai','chan','chang','chao','che','chen','cheng','chi','chong','chou',
+      'chu','chua','chuai','chuan','chuang','chui','chun','chuo','ci','cong','cou','cu','cuan','cui','cun','cuo',
+      'da','dai','dan','dang','dao','de','dei','den','deng','di','dia','dian','diao','die','ding','diu','dong','dou','du','duan','dui','dun','duo',
+      'e','ei','en','eng','er','fa','fan','fang','fei','fen','feng','fo','fou','fu','ga','gai','gan','gang','gao','ge','gei','gen','geng','gong','gou',
+      'gu','gua','guai','guan','guang','gui','gun','guo','ha','hai','han','hang','hao','he','hei','hen','heng','hm','hong','hou','hu','hua','huai',
+      'huan','huang','hui','hun','huo','ji','jia','jian','jiang','jiao','jie','jin','jing','jiong','jiu','ju','juan','jue','jun',
+      'ka','kai','kan','kang','kao','ke','kei','ken','keng','kong','kou','ku','kua','kuai','kuan','kuang','kui','kun','kuo',
+      'la','lai','lan','lang','lao','le','lei','leng','li','lia','lian','liang','liao','lie','lin','ling','liu','lo','long','lou','lu','luan','lun','luo','lv','lve',
+      'ma','mai','man','mang','mao','me','mei','men','meng','mi','mian','miao','mie','min','ming','miu','mo','mou','mu',
+      'na','nai','nan','nang','nao','ne','nei','nen','neng','ng','ni','nian','niang','niao','nie','nin','ning','niu','nong','nou','nu','nuan','nuo','nv','nve',
+      'o','ou','pa','pai','pan','pang','pao','pei','pen','peng','pi','pian','piao','pie','pin','ping','po','pou','pu',
+      'qi','qia','qian','qiang','qiao','qie','qin','qing','qiong','qiu','qu','quan','que','qun',
+      'r','ran','rang','rao','re','ren','reng','ri','rong','rou','ru','ruan','rui','run','ruo',
+      'sa','sai','san','sang','sao','se','sen','seng','sha','shai','shan','shang','shao','she','shei','shen','sheng','shi','shou','shu','shua','shuai','shuan','shuang','shui','shun','shuo','si','song','sou','su','suan','sui','sun','suo',
+      'ta','tai','tan','tang','tao','te','tei','teng','ti','tian','tiao','tie','ting','tong','tou','tu','tuan','tui','tun','tuo',
+      'wa','wai','wan','wang','wei','wen','weng','wo','wu','xi','xia','xian','xiang','xiao','xie','xin','xing','xiong','xiu','xu','xuan','xue','xun',
+      'ya','yan','yang','yao','ye','yi','yin','ying','yo','yong','you','yu','yuan','yue','yun',
+      'za','zai','zan','zang','zao','ze','zei','zen','zeng','zha','zhai','zhan','zhang','zhao','zhe','zhei','zhen','zheng','zhi','zhong','zhou','zhu','zhua','zhuai','zhuan','zhuang','zhui','zhun','zhuo','zi','zong','zou','zu','zuan','zui','zun','zuo'
+    ]);
+
+    function wsStripTones(str) {
+      return (str || '').toLowerCase()
+        .replace(/[āáǎà]/g, 'a').replace(/[ēéěè]/g, 'e').replace(/[īíǐì]/g, 'i')
+        .replace(/[ōóǒò]/g, 'o').replace(/[ūúǔù]/g, 'u').replace(/[ǖǘǚǜü]/g, 'v')
+        .replace(/[ńňǹ]/g, 'n').replace(/m̀/g, 'm').replace(/[^a-z]/g, '');
+    }
+
+    function wsSplitWordPinyin(word, pinyinStr) {
+      const hanziChars = String(word || '').split('').filter(c => /[\u4e00-\u9fa5]/.test(c));
+      if (!pinyinStr || hanziChars.length <= 1) {
+         return hanziChars.map(() => (pinyinStr || '').split('/')[0].trim());
+      }
+      let cleanPy = String(pinyinStr).split('/')[0].replace(/[\(\)（）…\.,]/g, ' ').trim();
+      if (hanziChars[hanziChars.length - 1] === '儿' && /r$/i.test(cleanPy)) {
+         cleanPy = cleanPy.replace(/([aeiouüvāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ])r$/i, '$1 r');
+      }
+      const spaceParts = cleanPy.split(/[\s'\-]+/).filter(Boolean);
+      if (spaceParts.length === hanziChars.length) return spaceParts;
+
+      const noSpace = cleanPy.replace(/\s+/g, '');
+      function seg(s, cnt) {
+         if (cnt === 1) return WS_VALID_PINYIN.has(wsStripTones(s)) ? [s] : null;
+         for (let len = 1; len <= Math.min(s.length - 1, 7); len++) {
+            const head = s.substring(0, len);
+            if (WS_VALID_PINYIN.has(wsStripTones(head))) {
+               const tail = seg(s.substring(len), cnt - 1);
+               if (tail) return [head, ...tail];
+            }
+         }
+         return null;
+      }
+      const segmented = seg(noSpace, hanziChars.length);
+      if (segmented && segmented.length === hanziChars.length) return segmented;
+
+      return hanziChars.map(c => {
+         if (typeof _vocabDB !== 'undefined' && _vocabDB[c] && _vocabDB[c].p) {
+            return _vocabDB[c].p.split('/')[0].trim();
+         }
+         return '';
+      });
+    }
+
+    function getWorksheetCharPinyin(word, wordPinyin, charIndexInWord, singleChar) {
+      const rawWord = String(word || singleChar || '');
+      const hanziList = rawWord.split('').filter(c => /[\u4e00-\u9fa5]/.test(c));
+      if (hanziList.length <= 1) {
+         let py = (wordPinyin || '').split('/')[0].trim();
+         if ((!py || py === '-') && typeof _vocabDB !== 'undefined' && _vocabDB[singleChar]) {
+            py = (_vocabDB[singleChar].p || '').split('/')[0].trim();
+         }
+         return py;
+      }
+      const syls = wsSplitWordPinyin(rawWord, wordPinyin);
+      let hIdx = -1;
+      let count = 0;
+      for (let i = 0; i < rawWord.length; i++) {
+         if (/[\u4e00-\u9fa5]/.test(rawWord[i])) {
+            if (i === charIndexInWord) { hIdx = count; break; }
+            count++;
+         }
+      }
+      if (hIdx === -1) hIdx = hanziList.indexOf(singleChar);
+      if (hIdx >= 0 && syls[hIdx]) return syls[hIdx];
+      if (typeof _vocabDB !== 'undefined' && _vocabDB[singleChar] && _vocabDB[singleChar].p) {
+         return _vocabDB[singleChar].p.split('/')[0].trim();
+      }
+      return (wordPinyin || '').split('/')[0].trim();
+    }
+
+    function buildBihuaStripHtml(ch) {
+      if (typeof BM_STROKE_DATA === 'undefined' || !BM_STROKE_DATA[ch] || !Array.isArray(BM_STROKE_DATA[ch].strokes)) {
+         return '';
+      }
+      const strokes = BM_STROKE_DATA[ch].strokes;
+      if (strokes.length === 0) return '';
+      const ghostPaths = strokes.map(d => `<path d="${d}" fill="#E2E8F0"/>`).join('');
+      const stepsHtml = strokes.map((_, stepIdx) => {
+         const activeAndPrev = strokes.slice(0, stepIdx + 1).map((d, idx) =>
+            `<path d="${d}" fill="${idx === stepIdx ? '#DC2626' : '#334155'}"/>`
+         ).join('');
+         return `<div class="ws-bihua-step" title="Guratan ke-${stepIdx + 1}"><svg viewBox="0 0 1024 1024" width="100%" height="100%"><line x1="0" y1="512" x2="1024" y2="512" stroke="#F1F5F9" stroke-width="24"/><line x1="512" y1="0" x2="512" y2="1024" stroke="#F1F5F9" stroke-width="24"/><g transform="scale(1, -1) translate(0, -900)">${ghostPaths}${activeAndPrev}</g></svg></div>`;
+      }).join('');
+      return `<div class="ws-bihua-strip">${stepsHtml}</div>`;
+    }
+
+    function buildPinyinSiXianGeHtml(pinyinText, showTrace, isFirstGroup) {
+      const linesSvg = `<svg viewBox="0 0 100 36" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;">
+         <line x1="0" y1="5" x2="100" y2="5" stroke="#CBD5E1" stroke-width="0.9"/>
+         <line x1="0" y1="14" x2="100" y2="14" stroke="#94A3B8" stroke-width="0.8" stroke-dasharray="3,2"/>
+         <line x1="0" y1="25" x2="100" y2="25" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="3,2"/>
+         <line x1="0" y1="33" x2="100" y2="33" stroke="#CBD5E1" stroke-width="0.9"/>
+      </svg>`;
+      if (!showTrace || !pinyinText || pinyinText === '-') {
+         return `<div class="ws-pinyin-box">${linesSvg}</div>`;
+      }
+      const len = pinyinText.length;
+      const fSize = len >= 6 ? '0.62rem' : (len >= 4 ? '0.72rem' : '0.82rem');
+      const cls = isFirstGroup ? 'ws-pinyin-trace-txt' : 'ws-pinyin-trace-txt lighter';
+      return `<div class="ws-pinyin-box">${linesSvg}<span class="${cls}" style="font-size:${fSize};">${escapeHtml(pinyinText)}</span></div>`;
+    }
+
+    function buildTianzigeBoxHtml(ch, traceType) {
+      const gridSvg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;">
+         <rect x="0.8" y="0.8" width="98.4" height="98.4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
+         <line x1="0" y1="50" x2="100" y2="50" stroke="#FCA5A5" stroke-width="0.9" stroke-dasharray="4,3"/>
+         <line x1="50" y1="0" x2="50" y2="100" stroke="#FCA5A5" stroke-width="0.9" stroke-dasharray="4,3"/>
+         <line x1="0" y1="0" x2="100" y2="100" stroke="#FECACA" stroke-width="0.7" stroke-dasharray="3,4"/>
+         <line x1="100" y1="0" x2="0" y2="100" stroke="#FECACA" stroke-width="0.7" stroke-dasharray="3,4"/>
+      </svg>`;
+      if (!traceType) {
+         return `<div class="ws-hanzi-box">${gridSvg}</div>`;
+      }
+      const cls = traceType === 'first' ? 'ws-hanzi-trace-char trace-first' : 'ws-hanzi-trace-char trace-next';
+      return `<div class="ws-hanzi-box">${gridSvg}<span class="${cls}">${escapeHtml(ch)}</span></div>`;
+    }
+
+    function renderPrintableWorksheet() {
+      const content = document.getElementById('printable-worksheet-content');
+      if (!content) return;
+      const state = window.currentWorksheetState || { title: 'Lembar Latihan Menulis Hanzi & Pinyin', items: [] };
+      const items = state.items || [];
+      if (items.length === 0) return;
+
+      const colsCount = parseInt((document.getElementById('ws-opt-cols') || {}).value, 10) || 10;
+      const traceCount = Math.min(colsCount, parseInt((document.getElementById('ws-opt-trace') || {}).value, 10) || 3);
+      const pinyinMode = (document.getElementById('ws-opt-pinyin') || {}).value || 'match';
+      const rowsPerChar = parseInt((document.getElementById('ws-opt-rows') || {}).value, 10) || 1;
+      const showBihuaEl = document.getElementById('ws-opt-bihua');
+      const showBihua = showBihuaEl ? showBihuaEl.checked : true;
+
+      let html = `
+         <div class="ws-page-header">
+            <h1 class="ws-page-title">${escapeHtml(state.title || 'Lembar Latihan Menulis Hanzi & Pinyin')}</h1>
+            <div class="ws-student-fields">Nama: ______________________ &nbsp;&nbsp; Kelas: _______ &nbsp;&nbsp; Tgl: ____________</div>
+         </div>
+      `;
+
+      items.forEach(item => {
+         const ch = item.char || '';
+         if (!ch) return;
+         const charPy = item.charPinyin || '';
+         const wordContext = (item.word && item.word.length > 1 && item.word !== ch)
+            ? `<div class="ws-char-word">Kata: ${escapeHtml(item.word)}</div>`
+            : '';
+         const bihuaHtml = showBihua ? buildBihuaStripHtml(ch) : '';
+
+         let rowsHtml = '';
+         for (let rIdx = 0; rIdx < rowsPerChar; rIdx++) {
+            let cellsHtml = '';
+            for (let cIdx = 0; cIdx < colsCount; cIdx++) {
+               const showHanziTrace = (rIdx === 0 && cIdx < traceCount);
+               const traceType = showHanziTrace ? (cIdx === 0 ? 'first' : 'next') : null;
+               const showPyTrace = (pinyinMode === 'all') || (pinyinMode === 'match' && rIdx === 0 && cIdx < traceCount);
+               cellsHtml += `<div class="ws-cell">${buildPinyinSiXianGeHtml(charPy, showPyTrace, cIdx === 0)}${buildTianzigeBoxHtml(ch, traceType)}</div>`;
+            }
+            rowsHtml += `<div class="ws-grid-row" style="grid-template-columns:repeat(${colsCount}, minmax(0, 1fr));">${cellsHtml}</div>`;
+         }
+
+         html += `
+            <div class="ws-char-block">
+               <div class="ws-char-info">
+                  <div class="ws-char-main">${escapeHtml(ch)}</div>
+                  <div class="ws-char-py">${escapeHtml(charPy || '-')}</div>
+                  ${wordContext}
+                  <div class="ws-char-meaning">${escapeHtml(item.meaning || '-')}</div>
+               </div>
+               <div class="ws-char-right">
+                  ${bihuaHtml}
+                  ${rowsHtml}
+               </div>
+            </div>
+         `;
+      });
+
+      content.innerHTML = html;
+    }
+
     function openWorksheetModal() {
        const modal = document.getElementById('worksheet-modal');
-       const content = document.getElementById('printable-worksheet-content');
-       
        let selectedChars = [];
        for (const b in selectedVocabs) {
           for (const u in selectedVocabs[b]) {
@@ -3884,11 +4351,12 @@
                    const charIndices = selectedVocabs[b][u][idx];
                    charIndices.forEach(cIdx => {
                       if (v.char[cIdx]) {
+                         const singleCh = v.char[cIdx];
                          selectedChars.push({
-                            char: v.char[cIdx],
+                            char: singleCh,
                             word: v.char,
-                            pinyin: v.pinyin,
-                            meaning: v.id || v.en
+                            charPinyin: getWorksheetCharPinyin(v.char, v.pinyin, cIdx, singleCh),
+                            meaning: v.id || v.en || '-'
                          });
                       }
                    });
@@ -3900,12 +4368,13 @@
        customVocabs.forEach(cv => {
           if (!cv.char) return;
           const chars = cv.char.split('');
-          chars.forEach(ch => {
+          chars.forEach((ch, cIdx) => {
+             if (!ch.trim()) return;
              selectedChars.push({
                 char: ch,
                 word: cv.char,
-                pinyin: cv.pinyin || '',
-                meaning: cv.meaning || ''
+                charPinyin: getWorksheetCharPinyin(cv.char, cv.pinyin || '', cIdx, ch),
+                meaning: cv.meaning || '-'
              });
           });
        });
@@ -3915,37 +4384,103 @@
           return;
        }
        
-       let html = `
-          <div style="text-align:center; border-bottom:2px solid #333; padding-bottom:12px; margin-bottom:20px;">
-             <h1 style="margin:0; font-size:1.8rem; color:#1E293B;">Lembar Latihan Menulis Kaligrafi Hanzi</h1>
-             <p style="margin:4px 0 0 0; color:#64748B; font-size:0.95rem;">Nama Siswa: ____________________ &nbsp;&nbsp;&nbsp;&nbsp; Kelas: ________ &nbsp;&nbsp;&nbsp;&nbsp; Tanggal: ____________</p>
-          </div>
-       `;
-       
-       selectedChars.forEach(item => {
-          html += `
-             <div style="display:flex; align-items:center; margin-bottom:16px; page-break-inside:avoid;">
-                <div style="min-width:130px; text-align:center; margin-right:15px; border-right:2px solid #E2E8F0; padding-right:12px;">
-                   <div style="font-size:2rem; font-weight:bold; color:#0E1318;">${item.char}</div>
-                   <div style="font-size:0.85rem; color:var(--primary); font-weight:bold;">${item.pinyin}</div>
-                   <div style="font-size:0.75rem; color:#64748B;">${item.meaning}</div>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:4px; flex-grow:1;">
-                   <div class="tianzige-print-box" style="display:flex; justify-content:center; align-items:center; font-size:2.1rem; color:#94A3B8; font-family:'Kaiti', serif;">${item.char}</div>
-                   <div class="tianzige-print-box" style="display:flex; justify-content:center; align-items:center; font-size:2.1rem; color:#CBD5E1; font-family:'Kaiti', serif;">${item.char}</div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                </div>
-             </div>
-          `;
-       });
-       
-       content.innerHTML = html;
+       window.currentWorksheetState = {
+          title: 'Lembar Latihan Menulis Hanzi & Pinyin (Tian Zi Ge)',
+          items: selectedChars
+       };
+       renderPrintableWorksheet();
        modal.style.display = 'flex';
+    }
+
+    function printCurrentTaskWorksheet() {
+       const meta = (window.allHistoryTasksMap && currentActiveTaskId) ? window.allHistoryTasksMap[currentActiveTaskId] : null;
+       let payload = meta ? meta.payload : null;
+       if (typeof payload === 'string') {
+          try { payload = JSON.parse(payload); } catch(e) { payload = null; }
+       }
+       if (!payload) {
+          alert("Data kosakata tugas tidak tersedia.");
+          return;
+       }
+       const taskItems = [];
+       if (Array.isArray(payload.w)) {
+          payload.w.forEach(w => {
+             String(w || '').split('').forEach(ch => {
+                if (!ch.trim()) return;
+                const info = getCharInfo(ch);
+                taskItems.push({ char: ch, word: w, charPinyin: info.pinyin || '', meaning: info.meaning || '-' });
+             });
+          });
+       } else if (payload.v && payload.b && payload.u && typeof _meihuaDB !== 'undefined') {
+          const uVocabs = (_meihuaDB[payload.b] && _meihuaDB[payload.b][payload.u]) ? (_meihuaDB[payload.b][payload.u].vocab || []) : [];
+          String(payload.v).split('|').forEach(vp => {
+             const [vIdx, cIdxStr] = vp.split(':');
+             const v = uVocabs[parseInt(vIdx, 10)];
+             if (v && cIdxStr) {
+                cIdxStr.split(',').forEach(ci => {
+                   const cIdx = Number(ci);
+                   const ch = v.char && v.char[cIdx];
+                   if (ch) {
+                      taskItems.push({
+                         char: ch,
+                         word: v.char,
+                         charPinyin: getWorksheetCharPinyin(v.char, v.pinyin, cIdx, ch),
+                         meaning: v.id || v.en || '-'
+                      });
+                   }
+                });
+             }
+          });
+       } else if (payload.v && typeof payload.v === 'object' && typeof _meihuaDB !== 'undefined') {
+          for (const bk in payload.v) {
+             for (const ut in payload.v[bk]) {
+                const uVocabs = (_meihuaDB[bk] && _meihuaDB[bk][ut]) ? (_meihuaDB[bk][ut].vocab || []) : [];
+                String(payload.v[bk][ut]).split('|').forEach(vp => {
+                   const [vIdx, cIdxStr] = vp.split(':');
+                   const v = uVocabs[parseInt(vIdx, 10)];
+                   if (v && cIdxStr) {
+                      cIdxStr.split(',').forEach(ci => {
+                         const cIdx = Number(ci);
+                         const ch = v.char && v.char[cIdx];
+                         if (ch) {
+                            taskItems.push({
+                               char: ch,
+                               word: v.char,
+                               charPinyin: getWorksheetCharPinyin(v.char, v.pinyin, cIdx, ch),
+                               meaning: v.id || v.en || '-'
+                            });
+                         }
+                      });
+                   }
+                });
+             }
+          }
+       }
+       if (Array.isArray(payload.cv)) {
+          payload.cv.forEach(cv => {
+             if (!cv || !cv.char) return;
+             String(cv.char).split('').forEach((ch, cIdx) => {
+                if (!ch.trim()) return;
+                taskItems.push({
+                   char: ch,
+                   word: cv.char,
+                   charPinyin: getWorksheetCharPinyin(cv.char, cv.pinyin || '', cIdx, ch),
+                   meaning: cv.meaning || '-'
+                });
+             });
+          });
+       }
+       if (taskItems.length === 0) {
+          alert("Kosakata pada tugas ini kosong.");
+          return;
+       }
+       const modal = document.getElementById('worksheet-modal');
+       window.currentWorksheetState = {
+          title: `Lembar Latihan Hanzi & Pinyin${meta && meta.babInfo ? ' — ' + meta.babInfo : ''}`,
+          items: taskItems
+       };
+       renderPrintableWorksheet();
+       if (modal) modal.style.display = 'flex';
     }
 
     // --- HISTORY LOGIC ---
@@ -6049,46 +6584,37 @@
 
     function openWorksheetForCharList(charsList, customTitle) {
        const modal = document.getElementById('worksheet-modal');
-       const content = document.getElementById('printable-worksheet-content');
-       if (!modal || !content) return;
+       if (!modal) return;
        if (!charsList || charsList.length === 0) {
           alert("Tidak ada huruf untuk dicetak!");
           return;
        }
 
-       let html = `
-          <div style="text-align:center; border-bottom:2px solid #333; padding-bottom:12px; margin-bottom:20px;">
-             <h1 style="margin:0; font-size:1.8rem; color:#1E293B;">${escapeHtml(customTitle || 'Lembar Remedial Menulis Hanzi (Tian Zi Ge)')}</h1>
-             <p style="margin:4px 0 0 0; color:#64748B; font-size:0.95rem;">Nama Siswa: ____________________ &nbsp;&nbsp;&nbsp;&nbsp; Kelas: ________ &nbsp;&nbsp;&nbsp;&nbsp; Tanggal: ____________</p>
-          </div>
-       `;
-
+       const wsItems = [];
        charsList.forEach(item => {
           const ch = (typeof item === 'string') ? item : (item.char || '');
           if (!ch) return;
           const info = getCharInfo(ch);
-          html += `
-             <div style="display:flex; align-items:center; margin-bottom:16px; page-break-inside:avoid;">
-                <div style="min-width:130px; text-align:center; margin-right:15px; border-right:2px solid #E2E8F0; padding-right:12px;">
-                   <div style="font-size:2rem; font-weight:bold; color:#0E1318;">${escapeHtml(ch)}</div>
-                   <div style="font-size:0.85rem; color:var(--primary); font-weight:bold;">${escapeHtml(info.pinyin)}</div>
-                   <div style="font-size:0.75rem; color:#64748B;">${escapeHtml(info.meaning)}</div>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:4px; flex-grow:1;">
-                   <div class="tianzige-print-box" style="display:flex; justify-content:center; align-items:center; font-size:2.1rem; color:#94A3B8; font-family:'Kaiti', serif;">${escapeHtml(ch)}</div>
-                   <div class="tianzige-print-box" style="display:flex; justify-content:center; align-items:center; font-size:2.1rem; color:#CBD5E1; font-family:'Kaiti', serif;">${escapeHtml(ch)}</div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                   <div class="tianzige-print-box"></div>
-                </div>
-             </div>
-          `;
+          let singlePy = (info.pinyin && info.pinyin !== '-') ? info.pinyin : '';
+          // If info.meaning includes parenthesized word e.g. "halo (你好)", extract single syllable for ch
+          const mWordMatch = String(info.meaning || '').match(/\(([^\)]+)\)\s*$/);
+          const parentWord = mWordMatch ? mWordMatch[1] : ch;
+          if (parentWord && parentWord.includes(ch) && singlePy) {
+             singlePy = getWorksheetCharPinyin(parentWord, singlePy, parentWord.indexOf(ch), ch);
+          }
+          wsItems.push({
+             char: ch,
+             word: parentWord,
+             charPinyin: singlePy || info.pinyin || '',
+             meaning: info.meaning || '-'
+          });
        });
 
-       content.innerHTML = html;
+       window.currentWorksheetState = {
+          title: customTitle || 'Lembar Remedial Menulis Hanzi & Pinyin (Tian Zi Ge)',
+          items: wsItems
+       };
+       renderPrintableWorksheet();
        modal.style.display = 'flex';
     }
 
