@@ -129,6 +129,7 @@ var DB = {
             let bestScore = null;
             let latestScore = null;
             let lastSubmittedAt = null;
+            let firstSubmittedAt = null;
             if (isCompleted) {
                const taskChars = this.extractTaskCharsFromPayload(p);
                const repsPerChar = parseInt(p.r, 10) || 1;
@@ -139,6 +140,12 @@ var DB = {
                bestScore = bestInfo.bestScore;
                latestScore = bestInfo.latestScore;
                lastSubmittedAt = bestInfo.latestSub ? bestInfo.latestSub.submitted_at : tSubs[tSubs.length - 1].submitted_at;
+               const sortedEarliest = [...tSubs].sort((a, b) => {
+                  const tA = a && a.submitted_at ? new Date(a.submitted_at).getTime() : 0;
+                  const tB = b && b.submitted_at ? new Date(b.submitted_at).getTime() : 0;
+                  return tA - tB;
+               });
+               firstSubmittedAt = sortedEarliest[0] ? sortedEarliest[0].submitted_at : lastSubmittedAt;
             }
             result.push({
                id: t.id,
@@ -150,7 +157,9 @@ var DB = {
                completions_count: tSubs.length,
                best_score: bestScore,
                latest_score: latestScore,
+               first_submitted_at: firstSubmittedAt,
                last_submitted_at: lastSubmittedAt,
+               deadline: p.dl || '',
                created_at: t.created_at
             });
          }
@@ -846,5 +855,96 @@ var DB = {
          console.warn("Gagal mengambil best score tersimpan:", e);
          return { bestScore: null, latestScore: null, attemptsCount: 0 };
       }
+   },
+
+   // --- DEADLINE HELPERS (SOFT DEADLINE) ---
+   toLocalDatetimeInputValue: function(dlStr) {
+      if (!dlStr) return '';
+      const d = new Date(dlStr);
+      if (isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+   },
+
+   formatDeadlineDisplay: function(dlStr) {
+      if (!dlStr) return '';
+      const d = new Date(dlStr);
+      if (isNaN(d.getTime())) return '';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mmm = d.toLocaleString('id-ID', { month: 'short' });
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd} ${mmm} ${yyyy}, ${hh}:${min}`;
+   },
+
+   formatDeadlineDuration: function(ms) {
+      const absSec = Math.max(60, Math.floor(Math.abs(ms) / 1000));
+      const mins = Math.floor(absSec / 60);
+      if (mins < 60) return `${mins} mnt`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} jam`;
+      const days = Math.floor(hrs / 24);
+      const remHrs = hrs % 24;
+      return remHrs > 0 && days < 5 ? `${days} hari ${remHrs} jam` : `${days} hari`;
+   },
+
+   evaluateDeadlineStatus: function(dlStr, firstSubmittedAt, nowMs) {
+      if (!dlStr) return { hasDeadline: false, state: 'none', isLate: false, isOverdue: false };
+      const dlDate = new Date(dlStr);
+      if (isNaN(dlDate.getTime())) return { hasDeadline: false, state: 'none', isLate: false, isOverdue: false };
+      const dlMs = dlDate.getTime();
+      const display = this.formatDeadlineDisplay(dlStr);
+
+      if (firstSubmittedAt) {
+         const subDate = new Date(firstSubmittedAt);
+         if (!isNaN(subDate.getTime())) {
+            const diff = subDate.getTime() - dlMs;
+            if (diff <= 0) {
+               return {
+                  hasDeadline: true,
+                  state: 'ontime',
+                  isLate: false,
+                  isOverdue: false,
+                  display: display,
+                  label: '✓ Tepat Waktu'
+               };
+            }
+            const lateText = this.formatDeadlineDuration(diff);
+            return {
+               hasDeadline: true,
+               state: 'late',
+               isLate: true,
+               isOverdue: true,
+               display: display,
+               lateText: lateText,
+               label: `⏰ Terlambat (+${lateText})`
+            };
+         }
+      }
+
+      const now = nowMs || Date.now();
+      const rem = dlMs - now;
+      if (rem >= 0) {
+         return {
+            hasDeadline: true,
+            state: 'upcoming',
+            isLate: false,
+            isOverdue: false,
+            display: display,
+            remainingText: this.formatDeadlineDuration(rem),
+            label: `Sisa ${this.formatDeadlineDuration(rem)}`
+         };
+      }
+      const overdueText = this.formatDeadlineDuration(-rem);
+      return {
+         hasDeadline: true,
+         state: 'overdue',
+         isLate: false,
+         isOverdue: true,
+         display: display,
+         overdueText: overdueText,
+         label: `Lewat ${overdueText}`
+      };
    }
 };

@@ -1841,6 +1841,20 @@
           <input type="checkbox" id="require-meaning">
           <label for="require-meaning" style="margin-bottom:0; cursor:pointer; text-transform:none; letter-spacing:normal;">Wajib ketik arti Pinyin (Bahasa Indonesia)</label>
         </div>
+
+        <div class="form-group" style="grid-column: 1 / -1; margin-bottom: 6px;">
+          <label>⏰ Batas Waktu / Deadline (Opsional)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <input type="datetime-local" id="task-deadline" class="form-control" style="width:auto; min-width:225px; padding:10px 12px; border-radius:8px; border:1px solid var(--border); font-size:0.95rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('task-deadline', 'none')">Tanpa Deadline</button>
+              <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('task-deadline', 'tomorrow')">Besok 23:59</button>
+              <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('task-deadline', '3days')">+3 Hari (23:59)</button>
+              <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('task-deadline', '7days')">+1 Minggu (23:59)</button>
+            </div>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Jika diisi, murid tetap bisa mengumpulkan setelah lewat tenggat namun ditandai status <b>⏰ Terlambat</b> di rekap guru.</div>
+        </div>
       </div>
       
       <div class="form-group" style="margin-top: 10px; margin-bottom: 10px;">
@@ -2407,6 +2421,29 @@
     </div>
   </div>
 
+  <!-- QUICK EDIT DEADLINE MODAL -->
+  <div id="quick-deadline-modal" class="remedial-modal-backdrop" style="z-index:99999;">
+    <div style="background:#FFFFFF; border-radius:14px; width:95%; max-width:460px; padding:22px 24px; box-shadow:0 16px 40px rgba(0,0,0,0.28); border:1.5px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <h3 style="margin:0; font-size:1.15rem; color:var(--primary);">⏰ Ubah Deadline Tugas</h3>
+        <button type="button" class="btn copy-btn" style="width:32px; height:32px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center;" onclick="closeQuickDeadlineModal()">✕</button>
+      </div>
+      <div id="quick-dl-task-label" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px; font-weight:600;">-</div>
+      <label style="font-size:0.82rem; font-weight:bold; color:var(--text); margin-bottom:6px; display:block;">Tanggal & Jam Batas Waktu:</label>
+      <input type="datetime-local" id="quick-dl-input" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); font-size:0.95rem; margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;">
+        <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('quick-dl-input', 'none')">Hapus Deadline</button>
+        <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('quick-dl-input', 'tomorrow')">Besok 23:59</button>
+        <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('quick-dl-input', '3days')">+3 Hari</button>
+        <button type="button" class="class-quick-btn" onclick="applyDeadlinePreset('quick-dl-input', '7days')">+1 Minggu</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn copy-btn" style="width:auto; padding:8px 16px;" onclick="closeQuickDeadlineModal()">Batal</button>
+        <button type="button" class="btn" id="quick-dl-save-btn" style="width:auto; padding:8px 20px;" onclick="saveQuickDeadline()">💾 Simpan Deadline</button>
+      </div>
+    </div>
+  </div>
+
   <!-- REMEDIAL STUDENT SELECTION MODAL -->
   <div id="remedial-modal" class="remedial-modal-backdrop">
     <div class="remedial-modal-box">
@@ -2576,6 +2613,7 @@
              selectedRemedialStudents: selectedRemedialStudents,
              repetition: document.getElementById('repetition').value,
              requireMeaning: document.getElementById('require-meaning').checked,
+             taskDeadline: document.getElementById('task-deadline') ? document.getElementById('task-deadline').value : '',
              selectedVocabs: selectedVocabs,
              customVocabs: customVocabs,
              currentBook: currentBook,
@@ -2633,6 +2671,7 @@
           }
           if (state.repetition) document.getElementById('repetition').value = state.repetition;
           if (state.requireMeaning !== undefined) document.getElementById('require-meaning').checked = state.requireMeaning;
+             if (state.taskDeadline !== undefined && document.getElementById('task-deadline')) document.getElementById('task-deadline').value = state.taskDeadline;
 
           updateTaskTypeUI(true);
           
@@ -2653,7 +2692,7 @@
        } catch(e) {}
     }
 
-    ['repetition', 'require-meaning'].forEach(id => {
+    ['repetition', 'require-meaning', 'task-deadline'].forEach(id => {
        const el = document.getElementById(id);
        if(el) el.addEventListener('change', saveTeacherState);
     });
@@ -4061,6 +4100,12 @@
       const isEditing = !!window.currentEditingTaskId;
       const targetTaskId = isEditing ? window.currentEditingTaskId : Math.random().toString(36).substring(2, 8);
       const payloadCustomVocabs = customVocabs.map(c => ({ char: c.char, pinyin: c.pinyin, meaning: c.meaning }));
+      const rawDlInput = document.getElementById('task-deadline') ? document.getElementById('task-deadline').value : '';
+      let deadlineIso = '';
+      if (rawDlInput) {
+         const parsedDl = new Date(rawDlInput);
+         if (!isNaN(parsedDl.getTime())) deadlineIso = parsedDl.toISOString();
+      }
       const payload = {
          id: targetTaskId,
          cls: clsSummary,
@@ -4072,6 +4117,9 @@
          guru: guru,
          type: taskType
       };
+      if (deadlineIso) {
+         payload.dl = deadlineIso;
+      }
       if (remedialMap) {
          payload.rs = remedialMap;
       }
@@ -4115,6 +4163,8 @@
             window.currentEditingTaskId = null;
             const editBanner = document.getElementById('edit-task-banner');
             if (editBanner) editBanner.style.display = 'none';
+            const dlInp = document.getElementById('task-deadline');
+            if (dlInp) dlInp.value = '';
             if (window.allHistoryTasks) fetchTasks();
          }
 
@@ -4128,6 +4178,122 @@
          updateGenerateBtn();
       }
     });
+
+    // --- DEADLINE HELPERS & QUICK EDIT MODAL ---
+    window.applyDeadlinePreset = function(inputId, preset) {
+       const inp = document.getElementById(inputId);
+       if (!inp) return;
+       if (preset === 'none') {
+          inp.value = '';
+          if (inputId === 'task-deadline') saveTeacherState();
+          return;
+       }
+       const d = new Date();
+       const addDays = preset === 'tomorrow' ? 1 : (preset === '3days' ? 3 : 7);
+       d.setDate(d.getDate() + addDays);
+       d.setHours(23, 59, 0, 0);
+       const pad = n => String(n).padStart(2, '0');
+       inp.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T23:59`;
+       if (inputId === 'task-deadline') saveTeacherState();
+    };
+
+    function renderHistoryDeadlinePill(taskId, dlStr) {
+       if (!dlStr || typeof DB === 'undefined' || !DB.evaluateDeadlineStatus) {
+          return `<button type="button" onclick="openQuickDeadlineModal('${taskId}')" style="background:#F8FAFC; color:#64748B; border:1px dashed #CBD5E1; border-radius:6px; padding:2px 8px; font-size:0.74rem; font-weight:600; cursor:pointer;">+ Atur Deadline</button>`;
+       }
+       const st = DB.evaluateDeadlineStatus(dlStr, null);
+       if (!st.hasDeadline) {
+          return `<button type="button" onclick="openQuickDeadlineModal('${taskId}')" style="background:#F8FAFC; color:#64748B; border:1px dashed #CBD5E1; border-radius:6px; padding:2px 8px; font-size:0.74rem; font-weight:600; cursor:pointer;">+ Atur Deadline</button>`;
+       }
+       const bg = st.isOverdue ? '#FEF2F2' : '#EFF6FF';
+       const fg = st.isOverdue ? '#B91C1C' : '#1D4ED8';
+       const bd = st.isOverdue ? '#FECACA' : '#BFDBFE';
+       const icon = st.isOverdue ? '⚠️ Lewat' : '⏰';
+       return `<button type="button" onclick="openQuickDeadlineModal('${taskId}')" title="Klik untuk ubah deadline" style="background:${bg}; color:${fg}; border:1px solid ${bd}; border-radius:6px; padding:2px 8px; font-size:0.74rem; font-weight:700; cursor:pointer;">${icon}: ${escapeHtml(st.display)} ✏️</button>`;
+    }
+
+    window.currentQuickDeadlineTaskId = null;
+
+    window.openQuickDeadlineModal = function(taskId) {
+       const t = (window.allHistoryTasksMap && window.allHistoryTasksMap[taskId]) || (window.allHistoryTasks || []).find(item => item.id === taskId);
+       if (!t) return;
+       let p = {};
+       try { p = typeof t.payload === 'string' ? JSON.parse(t.payload) : (t.payload || {}); } catch(e) {}
+
+       window.currentQuickDeadlineTaskId = taskId;
+       const lbl = document.getElementById('quick-dl-task-label');
+       if (lbl) lbl.textContent = `Tugas ID: ${taskId} • Kelas ${t.cls || p.cls || '-'} (${t.babInfo || '-'})`;
+
+       const inp = document.getElementById('quick-dl-input');
+       if (inp) inp.value = (p.dl && DB.toLocalDatetimeInputValue) ? DB.toLocalDatetimeInputValue(p.dl) : '';
+
+       const modal = document.getElementById('quick-deadline-modal');
+       if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeQuickDeadlineModal = function() {
+       const modal = document.getElementById('quick-deadline-modal');
+       if (modal) modal.style.display = 'none';
+       window.currentQuickDeadlineTaskId = null;
+    };
+
+    window.saveQuickDeadline = async function() {
+       const taskId = window.currentQuickDeadlineTaskId;
+       if (!taskId) return;
+       const t = (window.allHistoryTasksMap && window.allHistoryTasksMap[taskId]) || (window.allHistoryTasks || []).find(item => item.id === taskId);
+       if (!t) return;
+
+       let p = {};
+       try { p = typeof t.payload === 'string' ? JSON.parse(t.payload) : (t.payload || {}); } catch(e) {}
+
+       const rawVal = document.getElementById('quick-dl-input') ? document.getElementById('quick-dl-input').value : '';
+       if (rawVal) {
+          const d = new Date(rawVal);
+          if (!isNaN(d.getTime())) p.dl = d.toISOString();
+       } else {
+          delete p.dl;
+       }
+
+       const btn = document.getElementById('quick-dl-save-btn');
+       if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+       try {
+          const payloadStr = JSON.stringify(p);
+          const guru = p.guru || t.guru || '';
+          const cls = p.cls || t.cls || '';
+          await DB.updateTask(taskId, payloadStr, guru, cls);
+
+          t.payload = p;
+          if (window.allHistoryTasksMap && window.allHistoryTasksMap[taskId]) {
+             window.allHistoryTasksMap[taskId].payload = p;
+          }
+          if (currentActiveTaskId === taskId) {
+             window.currentActiveTaskDeadline = p.dl || '';
+             const infoEl = document.getElementById('detail-task-info');
+             if (infoEl) {
+                const babPart = t.babInfo || getBabStringFromPayload(p) || '-';
+                infoEl.innerHTML = buildDetailTaskInfoHtml(taskId, babPart, window.currentActiveTaskDeadline);
+             }
+             if (window.currentDetailRows && window.currentDetailRows.length > 0) {
+                window.currentDetailRows.forEach(r => {
+                   if (r.status === 'Selesai') {
+                      const refSubAt = r.first_submitted_at || r.submitted_at;
+                      r.deadline_status = DB.evaluateDeadlineStatus(window.currentActiveTaskDeadline, refSubAt);
+                   } else {
+                      r.deadline_status = DB.evaluateDeadlineStatus(window.currentActiveTaskDeadline, null);
+                   }
+                });
+                renderDetailStatusFilterBar();
+                renderDetailRowsTable();
+             }
+          }
+          renderHistoryTable();
+          closeQuickDeadlineModal();
+       } catch (err) {
+          alert("Gagal memperbarui deadline: " + err.message);
+       } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 Simpan Deadline'; }
+       }
+    };
 
     copyBtn.addEventListener('click', () => {
       linkOutput.select();
@@ -4653,7 +4819,10 @@
              <td>${dateStr}</td>
              <td><b>${escapeHtml(guru)}</b></td>
              <td>${typeBadge} <b>${escapeHtml(cls)}</b>${classSubInfo}</td>
-             <td><small>${escapeHtml(babInfo || '-')}</small></td>
+             <td>
+                <small>${escapeHtml(babInfo || '-')}</small>
+                <div style="margin-top:4px;">${renderHistoryDeadlinePill(t.id, payload.dl)}</div>
+             </td>
              <td>
                 <div style="font-weight:bold; font-size:0.9rem;">${count} / ${totalStudents} Murid (${pct}%)</div>
                 <div class="class-progress-bar">
@@ -4789,6 +4958,10 @@
        if (reqMeanEl) {
           reqMeanEl.checked = !!(p.tm == 1 || p.requireMeaning);
        }
+       const dlEl = document.getElementById('task-deadline');
+       if (dlEl) {
+          dlEl.value = (p.dl && typeof DB !== 'undefined' && DB.toLocalDatetimeInputValue) ? DB.toLocalDatetimeInputValue(p.dl) : '';
+       }
 
        // 6. Set Task Type (Reguler vs Remedial)
        const taskType = p.type || 'tugas';
@@ -4867,6 +5040,8 @@
        window.currentEditingTaskId = null;
        const banner = document.getElementById('edit-task-banner');
        if (banner) banner.style.display = 'none';
+       const dlEl = document.getElementById('task-deadline');
+       if (dlEl) dlEl.value = '';
        selectedVocabs = {};
        customVocabs = [];
        updateCombinedView();
@@ -5255,6 +5430,7 @@
         const totalCount = scopedRows.length;
         const doneCount = scopedRows.filter(r => r.status === 'Selesai').length;
         const pendingCount = totalCount - doneCount;
+        const lateCount = scopedRows.filter(r => r.status === 'Selesai' && r.deadline_status && r.deadline_status.isLate).length;
 
         const makePill = (label, statusVal, pillType) => {
             const btn = document.createElement('button');
@@ -5274,6 +5450,9 @@
         makePill(`Semua Status (${totalCount})`, 'ALL', 'pill-all');
         makePill(`✓ Sudah Mengerjakan (${doneCount})`, 'SELESAI', 'pill-done');
         makePill(`⏳ Belum Mengerjakan (${pendingCount})`, 'BELUM', 'pill-pending');
+        if (window.currentActiveTaskDeadline && (lateCount > 0 || window.currentDetailFilterStatus === 'TERLAMBAT')) {
+            makePill(`⏰ Terlambat (${lateCount})`, 'TERLAMBAT', 'pill-pending');
+        }
     }
 
     function getActiveTaskGradingOptions() {
@@ -5312,6 +5491,8 @@
             rowsToExport = rowsToExport.filter(r => r.status === 'Selesai');
         } else if (window.currentDetailFilterStatus === 'BELUM') {
             rowsToExport = rowsToExport.filter(r => r.status !== 'Selesai');
+        } else if (window.currentDetailFilterStatus === 'TERLAMBAT') {
+            rowsToExport = rowsToExport.filter(r => r.status === 'Selesai' && r.deadline_status && r.deadline_status.isLate);
         }
         if (rowsToExport.length === 0) {
             alert("Belum ada data murid untuk diexport.");
@@ -5326,7 +5507,7 @@
         });
 
         const sheetData = [
-            ['No', 'Kelas', 'Nama Murid', 'Status', 'Nilai (Best Score)', 'Nilai Terakhir', 'Predikat', 'Selesai (Kali)', 'Total Salah (Best)', 'Waktu Selesai']
+            ['No', 'Kelas', 'Nama Murid', 'Status', 'Ketepatan Waktu', 'Nilai (Best Score)', 'Nilai Terakhir', 'Predikat', 'Selesai (Kali)', 'Total Salah (Best)', 'Waktu Selesai']
         ];
 
         sortedRows.forEach((r, idx) => {
@@ -5350,11 +5531,21 @@
                 dateStr = `${dd}/${mmm}/${yyyy} ${hh}:${min}`;
             }
 
+            let timeliness = '-';
+            if (window.currentActiveTaskDeadline) {
+                if (isComplete && r.deadline_status && r.deadline_status.hasDeadline) {
+                    timeliness = r.deadline_status.isLate ? `Terlambat (+${r.deadline_status.lateText})` : 'Tepat Waktu';
+                } else if (!isComplete) {
+                    const dlCheck = (typeof DB !== 'undefined' && DB.evaluateDeadlineStatus) ? DB.evaluateDeadlineStatus(window.currentActiveTaskDeadline, null) : { isOverdue: false };
+                    timeliness = dlCheck.isOverdue ? 'Lewat Tenggat' : 'Belum Selesai';
+                }
+            }
             sheetData.push([
                 idx + 1,
                 r.student_class || '',
                 r.student_name || '',
                 r.status || 'Belum',
+                timeliness,
                 bestScore,
                 latestScore,
                 tier,
@@ -5402,6 +5593,8 @@
             rowsToRender = rowsToRender.filter(r => r.status === 'Selesai');
         } else if (window.currentDetailFilterStatus === 'BELUM') {
             rowsToRender = rowsToRender.filter(r => r.status !== 'Selesai');
+        } else if (window.currentDetailFilterStatus === 'TERLAMBAT') {
+            rowsToRender = rowsToRender.filter(r => r.status === 'Selesai' && r.deadline_status && r.deadline_status.isLate);
         }
 
         const isMultiClass = currentActiveTaskClasses.length > 1;
@@ -5431,9 +5624,21 @@
 
                 const tr = document.createElement('tr');
                 tr.style.background = isComplete ? 'rgba(16,185,129,0.04)' : '';
-                const statusBadge = isComplete
+                let statusBadge = isComplete
                     ? '<span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#D1FAE5; color:#065F46; font-weight:bold; font-size:0.85rem;">✓ Selesai</span>'
                     : '<span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#F1F5F9; color:#64748B; font-weight:bold; font-size:0.85rem;">Belum</span>';
+                if (window.currentActiveTaskDeadline) {
+                    const dlSt = r.deadline_status || ((typeof DB !== 'undefined' && DB.evaluateDeadlineStatus) ? DB.evaluateDeadlineStatus(window.currentActiveTaskDeadline, isComplete ? (r.first_submitted_at || r.submitted_at) : null) : null);
+                    if (dlSt && dlSt.hasDeadline) {
+                        if (isComplete && dlSt.isLate) {
+                            statusBadge = `<span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#FEF3C7; color:#B45309; border:1px solid #FCD34D; font-weight:bold; font-size:0.83rem;">⏰ Terlambat</span><div style="font-size:0.72rem; color:#B45309; font-weight:600; margin-top:2px;">+${escapeHtml(dlSt.lateText)}</div>`;
+                        } else if (isComplete) {
+                            statusBadge = `<span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#D1FAE5; color:#065F46; font-weight:bold; font-size:0.83rem;">✓ Selesai</span><div style="font-size:0.72rem; color:#059669; font-weight:700; margin-top:2px;">✓ Tepat Waktu</div>`;
+                        } else if (dlSt.isOverdue) {
+                            statusBadge = `<span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#FEE2E2; color:#B91C1C; font-weight:bold; font-size:0.83rem;">Belum</span><div style="font-size:0.71rem; color:#DC2626; font-weight:700; margin-top:2px;">⚠️ Lewat Tenggat</div>`;
+                        }
+                    }
+                }
 
                 const clsBadge = (isMultiClass && r.student_class)
                     ? `<span class="class-mini-badge">${escapeHtml(r.student_class)}</span>`
@@ -6743,6 +6948,20 @@
        XLSX.writeFile(wb, filename);
     }
 
+    function buildDetailTaskInfoHtml(taskId, babInfo, dlStr) {
+       const babTxt = `Bab: ${escapeHtml(babInfo || '-')}`;
+       if (dlStr && typeof DB !== 'undefined' && DB.evaluateDeadlineStatus) {
+          const st = DB.evaluateDeadlineStatus(dlStr, null);
+          if (st.hasDeadline) {
+             const bg = st.isOverdue ? '#FEE2E2' : '#EFF6FF';
+             const fg = st.isOverdue ? '#B91C1C' : '#1D4ED8';
+             const bd = st.isOverdue ? '#FCA5A5' : '#BFDBFE';
+             return `${babTxt} &nbsp;•&nbsp; <button type="button" onclick="openQuickDeadlineModal('${taskId}')" style="background:${bg}; color:${fg}; border:1px solid ${bd}; border-radius:8px; padding:2px 10px; font-size:0.82rem; font-weight:700; cursor:pointer;">⏰ Deadline: ${escapeHtml(st.display)} ✏️</button>`;
+          }
+       }
+       return `${babTxt} &nbsp;•&nbsp; <button type="button" onclick="openQuickDeadlineModal('${taskId}')" style="background:#F8FAFC; color:#64748B; border:1px dashed #CBD5E1; border-radius:8px; padding:2px 10px; font-size:0.8rem; font-weight:600; cursor:pointer;">+ Atur Deadline</button>`;
+    }
+
     async function viewTaskResults(id, cls, babInfo, taskType, extraMeta) {
         currentActiveTaskId = id;
         currentActiveTaskClass = cls;
@@ -6770,8 +6989,13 @@
         // 2. Set task header info
         const idEl = document.getElementById('detail-task-id');
         if (idEl) idEl.textContent = `ID Tugas: ${id} (${typeBadge} • Kelas ${cls})`;
+        let metaPayload = meta ? meta.payload : null;
+        if (typeof metaPayload === 'string') {
+            try { metaPayload = JSON.parse(metaPayload); } catch(e) { metaPayload = null; }
+        }
+        window.currentActiveTaskDeadline = (metaPayload && metaPayload.dl) ? metaPayload.dl : '';
         const infoEl = document.getElementById('detail-task-info');
-        if (infoEl) infoEl.textContent = `Bab: ${babInfo || '-'}`;
+        if (infoEl) infoEl.innerHTML = buildDetailTaskInfoHtml(id, babInfo, window.currentActiveTaskDeadline);
 
         const remBanner = document.getElementById('detail-remedial-banner');
         if (remBanner) {
@@ -6865,20 +7089,32 @@
 
            function buildCompletedRow(group, studentNameOverride, studentClsOverride) {
               const latestSub = pickLatestSub(group);
+              const earliestSorted = [...group].sort((a, b) => {
+                 const tA = a && a.submitted_at ? new Date(a.submitted_at).getTime() : 0;
+                 const tB = b && b.submitted_at ? new Date(b.submitted_at).getTime() : 0;
+                 return tA - tB;
+              });
+              const earliestSub = earliestSorted[0] || latestSub;
+              const firstSubAt = earliestSub ? earliestSub.submitted_at : '';
               const completionsCount = group.length;
               const bestInfo = (typeof DB !== 'undefined' && DB.getBestScoreForSubmissions)
                  ? DB.getBestScoreForSubmissions(group, taskGradingOpts)
                  : { bestScore: 70, bestSub: latestSub, bestResult: null, latestScore: 70 };
               const chosenSub = bestInfo.bestSub || latestSub;
+              const dlSt = (window.currentActiveTaskDeadline && typeof DB !== 'undefined' && DB.evaluateDeadlineStatus)
+                 ? DB.evaluateDeadlineStatus(window.currentActiveTaskDeadline, firstSubAt)
+                 : { hasDeadline: false, isLate: false };
               return Object.assign({}, chosenSub, {
                  student_name: studentNameOverride || chosenSub.student_name,
                  student_class: studentClsOverride || chosenSub.class || (currentActiveTaskClasses.length === 1 ? currentActiveTaskClasses[0] : ''),
                  status: 'Selesai',
                  repetitions: completionsCount,
+                 first_submitted_at: firstSubAt,
                  submitted_at: latestSub ? latestSub.submitted_at : chosenSub.submitted_at,
                  best_score: bestInfo.bestScore,
                  latest_score: bestInfo.latestScore,
-                 best_result: bestInfo.bestResult
+                 best_result: bestInfo.bestResult,
+                 deadline_status: dlSt
               });
            }
 

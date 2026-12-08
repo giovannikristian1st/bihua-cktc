@@ -1107,7 +1107,18 @@
         } else {
           typeBadge = '<span style="color:var(--primary); font-weight:bold;">📝 Tugas</span>';
         }
-        loginInfo.innerHTML = `${typeBadge}${clsDisplay ? ` • Kelas <b>${escapeHtml(clsDisplay)}</b>` : ''}<br>Mengerjakan <b>${tasks.length}</b> huruf (x${repetitions})`;
+        let dlLoginHtml = '';
+        if (assignmentData.dl && typeof DB !== 'undefined' && DB.evaluateDeadlineStatus) {
+           const dlSt = DB.evaluateDeadlineStatus(assignmentData.dl, null);
+           if (dlSt.hasDeadline) {
+              if (dlSt.isOverdue) {
+                 dlLoginHtml = `<div style="margin-top:8px; padding:7px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FCA5A5; color:#B91C1C; font-size:0.82rem; font-weight:700;">⚠️ Batas waktu (${escapeHtml(dlSt.display)}) sudah lewat (${escapeHtml(dlSt.overdueText)} lalu). Kamu tetap boleh mengerjakan, namun tercatat terlambat.</div>`;
+              } else {
+                 dlLoginHtml = `<div style="margin-top:8px; padding:6px 10px; border-radius:8px; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; font-size:0.82rem; font-weight:700;">⏰ Batas waktu: ${escapeHtml(dlSt.display)} (${escapeHtml(dlSt.remainingText)} lagi)</div>`;
+              }
+           }
+        }
+        loginInfo.innerHTML = `${typeBadge}${clsDisplay ? ` • Kelas <b>${escapeHtml(clsDisplay)}</b>` : ''}<br>Mengerjakan <b>${tasks.length}</b> huruf (x${repetitions})${dlLoginHtml}`;
       } catch(e) {
         loginInfo.textContent = "Error: Link tugas rusak atau tidak valid.";
         console.error(e);
@@ -2286,9 +2297,17 @@
          saveStudentProgress();
          renderFinishScoreCard(scoreObj, bestInfo, false);
 
+         let lateNoteHtml = '';
+         if (assignmentData.dl && typeof DB !== 'undefined' && DB.evaluateDeadlineStatus) {
+            const dlCheck = DB.evaluateDeadlineStatus(assignmentData.dl, new Date().toISOString());
+            if (dlCheck.hasDeadline && dlCheck.isLate && attemptsCount <= 1) {
+               lateNoteHtml = `<p style="color:#B45309; font-size:0.8rem; font-weight:600; margin-top:4px;">⏰ Catatan: Pengumpulan tercatat lewat tenggat (${escapeHtml(dlCheck.display)}), nilai Best Score tetap aman tersimpan.</p>`;
+            }
+         }
          statusEl.innerHTML = `
            <div style="color: #10B981; font-size: 2.5rem; margin-bottom: 5px;">✓</div>
            <p style="color: #10B981; font-weight: bold;">Tugas & Best Score (${finalBestScore}/95) berhasil disimpan!</p>
+           ${lateNoteHtml}
          `;
          if (studentName && submitCls && submitCls !== "Tidak diketahui") {
             try {
@@ -2762,6 +2781,21 @@
              }
 
              const dateStr = formatPortalDate(t.created_at);
+              let dlBadgeHtml = '';
+              if (t.deadline && typeof DB !== 'undefined' && DB.evaluateDeadlineStatus) {
+                 const dlSt = DB.evaluateDeadlineStatus(t.deadline, t.is_completed ? (t.first_submitted_at || t.last_submitted_at) : null);
+                 if (dlSt.hasDeadline) {
+                    if (t.is_completed) {
+                       dlBadgeHtml = dlSt.isLate
+                          ? `<span style="background:#FEF3C7; color:#B45309; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px; border:1px solid #FCD34D;">⏰ Terlambat (${escapeHtml(dlSt.display)})</span>`
+                          : `<span style="background:#ECFDF5; color:#047857; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px; border:1px solid #A7F3D0;">✓ Tepat Waktu</span>`;
+                    } else if (dlSt.isOverdue) {
+                       dlBadgeHtml = `<span style="background:#FEE2E2; color:#B91C1C; font-size:0.76rem; font-weight:800; padding:2px 8px; border-radius:6px; border:1px solid #FCA5A5;">⚠️ Lewat Tenggat: ${escapeHtml(dlSt.display)} (${escapeHtml(dlSt.overdueText)} lalu)</span>`;
+                    } else {
+                       dlBadgeHtml = `<span style="background:#EFF6FF; color:#1D4ED8; font-size:0.76rem; font-weight:700; padding:2px 8px; border-radius:6px; border:1px solid #BFDBFE;">⏰ Batas: ${escapeHtml(dlSt.display)} (${escapeHtml(dlSt.remainingText)} lagi)</span>`;
+                    }
+                 }
+              }
 
              const card = document.createElement('div');
              card.className = 'portal-task-card';
@@ -2771,6 +2805,7 @@
                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                       ${t.is_remedial ? `<span style="background:#FEF3C7; color:#D97706; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px;">🔁 Remedial</span>` : `<span style="background:#EDE9FE; color:#5B21B6; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px;">📝 Tugas Reguler</span>`}
                       ${t.is_completed ? `<span style="background:#ECFDF5; color:#059669; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px; border:1px solid #A7F3D0;">✅ Selesai (${t.completions_count}x dikerjakan)</span>${(t.best_score !== null && t.best_score !== undefined) ? `<span style="background:#FEF3C7; color:#B45309; font-size:0.76rem; font-weight:800; padding:2px 9px; border-radius:6px; border:1px solid #FCD34D;">🏆 Best Score: ${t.best_score} / 95</span>` : ''}` : `<span style="background:#FFFBEB; color:#B45309; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:6px; border:1px solid #FDE68A;">⏳ Belum Selesai</span>`}
+                      ${dlBadgeHtml}
                       <span style="font-size:0.75rem; color:#94A3B8;">ID: ${t.id}</span>
                    </div>
                    <h3 style="margin:0 0 6px 0; font-size:1.15rem; color:var(--text-main, #0E1318); font-family:sans-serif;">
