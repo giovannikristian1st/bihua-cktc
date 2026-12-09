@@ -2222,11 +2222,11 @@
               </div>
            </div>
 
-           <!-- CHART 2: DISTRIBUSI JENIS GURATAN DASAR (BIHUA) -->
+           <!-- CHART 2: DISTRIBUSI JENIS GURATAN HANZI (32 BIHUA) -->
            <div class="analytics-chart-card">
               <div class="analytics-chart-header">
                  <h5 class="analytics-chart-title">🖌️ Kesalahan Jenis Guratan</h5>
-                 <p class="analytics-chart-sub">Rekap kesalahan pada 8 tipe guratan dasar</p>
+                 <p class="analytics-chart-sub">Rekap kesalahan pada 32 jenis guratan Hanzi</p>
               </div>
               <div class="analytics-chart-canvas-wrapper">
                  <canvas id="chart-stroke-types"></canvas>
@@ -5757,88 +5757,267 @@
        strokeTypes: null
     };
 
+    const STROKE_TYPE_CATALOG = [
+       { code: '横', pinyin: 'Héng', ind: 'Mendatar', color: '#3B82F6' },
+       { code: '竖', pinyin: 'Shù', ind: 'Tegak', color: '#10B981' },
+       { code: '撇', pinyin: 'Piě', ind: 'Serong Kiri', color: '#F59E0B' },
+       { code: '点', pinyin: 'Diǎn', ind: 'Titik', color: '#06B6D4' },
+       { code: '捺', pinyin: 'Nà', ind: 'Serong Kanan', color: '#EC4899' },
+       { code: '提', pinyin: 'Tí', ind: 'Naik Serong', color: '#14B8A6' },
+       { code: '横撇', pinyin: 'Héng Piě', ind: 'Datar Serong Kiri', color: '#EA580C' },
+       { code: '横钩', pinyin: 'Héng Gōu', ind: 'Datar Kait', color: '#6366F1' },
+       { code: '横折', pinyin: 'Héng Zhé', ind: 'Datar Belok Tegak', color: '#DC2626' },
+       { code: '竖提', pinyin: 'Shù Tí', ind: 'Tegak Naik', color: '#0D9488' },
+       { code: '竖弯', pinyin: 'Shù Wān', ind: 'Tegak Lengkung', color: '#2563EB' },
+       { code: '竖钩', pinyin: 'Shù Gōu', ind: 'Tegak Kait', color: '#8B5CF6' },
+       { code: '竖折', pinyin: 'Shù Zhé', ind: 'Tegak Belok Datar', color: '#B91C1C' },
+       { code: '斜钩', pinyin: 'Xié Gōu', ind: 'Serong Kait', color: '#7C3AED' },
+       { code: '弯钩', pinyin: 'Wān Gōu', ind: 'Lengkung Kait', color: '#9333EA' },
+       { code: '卧钩', pinyin: 'Wò Gōu', ind: 'Lengkung Tidur Kait', color: '#C026D3' },
+       { code: '撇点', pinyin: 'Piě Diǎn', ind: 'Serong Kiri Titik', color: '#D97706' },
+       { code: '撇折', pinyin: 'Piě Zhé', ind: 'Serong Kiri Belok', color: '#E11D48' },
+       { code: '横斜钩', pinyin: 'Héng Xié Gōu', ind: 'Datar Serong Kait', color: '#4F46E5' },
+       { code: '横折提', pinyin: 'Héng Zhé Tí', ind: 'Datar Tegak Naik', color: '#0284C7' },
+       { code: '横折弯', pinyin: 'Héng Zhé Wān', ind: 'Datar Tegak Lengkung', color: '#059669' },
+       { code: '横折钩', pinyin: 'Héng Zhé Gōu', ind: 'Datar Tegak Kait', color: '#6D28D9' },
+       { code: '横折折', pinyin: 'Héng Zhé Zhé', ind: 'Datar Belok Ganda', color: '#991B1B' },
+       { code: '竖弯钩', pinyin: 'Shù Wān Gōu', ind: 'Tegak Lengkung Kait', color: '#4338CA' },
+       { code: '竖折撇', pinyin: 'Shù Zhé Piě', ind: 'Tegak Datar Serong Kiri', color: '#B45309' },
+       { code: '横撇弯钩', pinyin: 'Héng Piě Wān Gōu', ind: 'Datar Serong Lengkung Kait', color: '#7E22CE' },
+       { code: '竖折折', pinyin: 'Shù Zhé Zhé', ind: 'Tegak Belok Ganda', color: '#BE123C' },
+       { code: '横折弯钩', pinyin: 'Héng Zhé Wān Gōu', ind: 'Datar Tegak Lengkung Kait', color: '#1D4ED8' },
+       { code: '横折折撇', pinyin: 'Héng Zhé Zhé Piě', ind: 'Datar Belok Ganda Serong', color: '#9A3412' },
+       { code: '横折折折', pinyin: 'Héng Zhé Zhé Zhé', ind: 'Datar Belok Tiga', color: '#9F1239' },
+       { code: '竖折折钩', pinyin: 'Shù Zhé Zhé Gōu', ind: 'Tegak Belok Ganda Kait', color: '#6B21A8' },
+       { code: '横折折折钩', pinyin: 'Héng Zhé Zhé Zhé Gōu', ind: 'Datar Belok Tiga Kait', color: '#581C87' }
+    ];
+    const STROKE_TYPE_MAP = Object.fromEntries(STROKE_TYPE_CATALOG.map(s => [s.code, s]));
+
+    function _makeStrokeResult(code) {
+       const entry = STROKE_TYPE_MAP[code] || STROKE_TYPE_MAP['点'];
+       return { code: entry.code, pinyin: entry.pinyin, ind: entry.ind, label: `${entry.code} (${entry.pinyin})` };
+    }
+
+    function _distPtSeg(p, a, b) {
+       const dx = b[0] - a[0], dy = b[1] - a[1];
+       const l2 = dx * dx + dy * dy;
+       if (l2 === 0) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+       let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2;
+       t = Math.max(0, Math.min(1, t));
+       return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+    }
+
+    function _rdpStroke(pts, eps) {
+       if (pts.length <= 2) return pts;
+       let dmax = 0, idx = 0;
+       for (let i = 1; i < pts.length - 1; i++) {
+          const d = _distPtSeg(pts[i], pts[0], pts[pts.length - 1]);
+          if (d > dmax) { dmax = d; idx = i; }
+       }
+       if (dmax > eps) {
+          const r1 = _rdpStroke(pts.slice(0, idx + 1), eps);
+          const r2 = _rdpStroke(pts.slice(idx), eps);
+          return r1.slice(0, -1).concat(r2);
+       }
+       return [pts[0], pts[pts.length - 1]];
+    }
+
+    function _strokeSegDir(a, b) {
+       const dx = b[0] - a[0], dy = b[1] - a[1];
+       const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+       if (ang >= -25 && ang <= 22) return 'H';
+       if (ang > 22 && ang <= 85) return 'T';
+       if (ang > 85 && ang <= 170) return 'U';
+       if (ang >= -115 && ang <= -65) return 'S';
+       if (ang < -115 || ang > 170) return 'P';
+       if (ang > -65 && ang < -25) return 'N';
+       return 'H';
+    }
+
+    function _strokeTurnDeg(a, b, c) {
+       const dx1 = b[0] - a[0], dy1 = b[1] - a[1];
+       const dx2 = c[0] - b[0], dy2 = c[1] - b[1];
+       const l1 = Math.hypot(dx1, dy1), l2 = Math.hypot(dx2, dy2);
+       if (l1 < 1 || l2 < 1) return 0;
+       const dot = Math.max(-1, Math.min(1, (dx1 * dx2 + dy1 * dy2) / (l1 * l2)));
+       return Math.acos(dot) * 180 / Math.PI;
+    }
+
     function classifyStrokeType(char, strokeIndex1Based) {
        if (typeof BM_STROKE_DATA === 'undefined' || !BM_STROKE_DATA[char] || !BM_STROKE_DATA[char].medians) {
           return { code: `G#${strokeIndex1Based}`, pinyin: '', ind: '', label: `Guratan #${strokeIndex1Based}` };
        }
        const points = BM_STROKE_DATA[char].medians[strokeIndex1Based - 1];
        if (!points || points.length < 2) {
-          return { code: '点', pinyin: 'Diǎn', ind: 'Titik', label: '点 (Diǎn)' };
+          return _makeStrokeResult('点');
        }
 
        let totalLen = 0;
-       const segs = [];
        for (let i = 0; i < points.length - 1; i++) {
-          const dx = points[i+1][0] - points[i][0];
-          const dy = points[i+1][1] - points[i][1];
-          const len = Math.hypot(dx, dy);
-          totalLen += len;
-          segs.push({ dx, dy, len });
+          totalLen += Math.hypot(points[i+1][0] - points[i][0], points[i+1][1] - points[i][1]);
+       }
+       const netDx = points[points.length - 1][0] - points[0][0];
+       const netDy = points[points.length - 1][1] - points[0][1];
+       const netAng = Math.atan2(netDy, netDx) * 180 / Math.PI;
+
+       if (totalLen < 145) {
+          if (netDx > 20 && netDy > 20 && netAng > 20 && netAng < 75) return _makeStrokeResult('提');
+          if (Math.abs(netAng) <= 20 && totalLen >= 90) return _makeStrokeResult('横');
+          if (netAng <= -70 && netAng >= -110 && totalLen >= 95) return _makeStrokeResult('竖');
+          return _makeStrokeResult('点');
        }
 
-       if (totalLen < 170) {
-          return { code: '点', pinyin: 'Diǎn', ind: 'Titik', label: '点 (Diǎn)' };
+       // Trim tiny calligraphy entry serif
+       const cleanPts = points.slice();
+       while (cleanPts.length >= 4) {
+          const d01 = Math.hypot(cleanPts[1][0] - cleanPts[0][0], cleanPts[1][1] - cleanPts[0][1]);
+          const d12 = Math.hypot(cleanPts[2][0] - cleanPts[1][0], cleanPts[2][1] - cleanPts[1][1]);
+          if (d01 < 85 && (d12 > d01 * 1.2 || d01 < 55)) cleanPts.shift();
+          else break;
        }
 
-       // Hook at tail (last 1-2 segments turn sharply back or up)
-       if (points.length >= 4 && totalLen > 180) {
-          const lastSeg = segs[segs.length - 1];
-          const mainDx = points[points.length - 2][0] - points[0][0];
-          const mainDy = points[points.length - 2][1] - points[0][1];
-          const mainLen = Math.hypot(mainDx, mainDy);
-          if (lastSeg.len > 15 && lastSeg.len < totalLen * 0.32) {
-             const dot = (mainDx * lastSeg.dx + mainDy * lastSeg.dy) / (mainLen * lastSeg.len);
-             if (dot < 0.25 || (mainDy < -120 && lastSeg.dy > 10)) {
-                return { code: '钩', pinyin: 'Gōu', ind: 'Kait', label: '钩 (Gōu)' };
+       const simp = _rdpStroke(cleanPts, 40);
+       while (simp.length >= 3 && Math.hypot(simp[1][0] - simp[0][0], simp[1][1] - simp[0][1]) < 75) {
+          simp.shift();
+       }
+
+       // Detect hook at tail
+       let hasHook = false, hookDx = 0, hookDy = 0, hookLen = 0;
+       if (simp.length >= 3) {
+          const a = simp[simp.length - 3], b = simp[simp.length - 2], c = simp[simp.length - 1];
+          const hDx = c[0] - b[0], hDy = c[1] - b[1];
+          const hLen = Math.hypot(hDx, hDy);
+          const prevLen = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const tDeg = _strokeTurnDeg(a, b, c);
+          const hAng = Math.atan2(hDy, hDx) * 180 / Math.PI;
+          const isUpwardHook = (hAng > 68 && hAng <= 170) && hLen < 220;
+          const isLeftHook = (hDx < -25 && hDy >= -35 && (hAng > 125 || hAng < -145)) && hLen < 210;
+          const isShortTurnHook = tDeg >= 65 && hLen < Math.min(185, totalLen * 0.34) && !(hDx > 65 && hDy > 45 && hLen > 120);
+          if (prevLen > 25 && (isUpwardHook || isLeftHook || isShortTurnHook)) {
+             hasHook = true;
+             hookDx = hDx; hookDy = hDy; hookLen = hLen;
+             simp.pop();
+             while (simp.length >= 3 && Math.hypot(simp[simp.length-1][0] - simp[simp.length-2][0], simp[simp.length-1][1] - simp[simp.length-2][1]) < 75) {
+                simp.pop();
              }
           }
        }
 
-       // Internal fold / turn (Zhé)
-       let dist = 0;
-       let pStartEnd = points[0];
-       let pEndStart = points[points.length - 1];
-       for (let i = 0; i < points.length - 1; i++) {
-          dist += segs[i].len;
-          if (dist >= totalLen * 0.30 && pStartEnd === points[0]) pStartEnd = points[i+1];
-          if (dist >= totalLen * 0.70 && pEndStart === points[points.length - 1]) pEndStart = points[i];
+       const merged = [simp[0]];
+       for (let i = 1; i < simp.length - 1; i++) {
+          const prev = merged[merged.length - 1], curr = simp[i], next = simp[i + 1];
+          const d1 = Math.hypot(curr[0] - prev[0], curr[1] - prev[1]);
+          const d2 = Math.hypot(next[0] - curr[0], next[1] - curr[1]);
+          const td = _strokeTurnDeg(prev, curr, next);
+          if (td < 42 || d1 < 75 || d2 < 65) continue;
+          merged.push(curr);
        }
-       const dir1 = { dx: pStartEnd[0] - points[0][0], dy: pStartEnd[1] - points[0][1] };
-       const dir2 = { dx: points[points.length - 1][0] - pEndStart[0], dy: points[points.length - 1][1] - pEndStart[1] };
-       const len1 = Math.hypot(dir1.dx, dir1.dy);
-       const len2 = Math.hypot(dir2.dx, dir2.dy);
-       if (len1 > 20 && len2 > 20) {
-          const dot = (dir1.dx * dir2.dx + dir1.dy * dir2.dy) / (len1 * len2);
-          const isSmoothPie = (dir1.dx <= 0 && dir1.dy < 0 && dir2.dx < 0 && dir2.dy < 0);
-          if (dot < 0.65 && !isSmoothPie) {
-             return { code: '折', pinyin: 'Zhé', ind: 'Lipat / Belok', label: '折 (Zhé)' };
+       merged.push(simp[simp.length - 1]);
+
+       const dirs = [], segLens = [];
+       for (let i = 0; i < merged.length - 1; i++) {
+          const d = _strokeSegDir(merged[i], merged[i + 1]);
+          const l = Math.hypot(merged[i+1][0] - merged[i][0], merged[i+1][1] - merged[i][1]);
+          if (dirs.length === 0 || dirs[dirs.length - 1] !== d) {
+             dirs.push(d);
+             segLens.push(l);
+          } else {
+             segLens[segLens.length - 1] += l;
+          }
+       }
+       const key = dirs.join('');
+
+       if (hasHook) {
+          if (dirs.length === 1) {
+             if (key === 'H') return _makeStrokeResult('横钩');
+             if (key === 'S' || key === 'P') {
+                const bDx = merged[merged.length - 1][0] - merged[0][0];
+                const bDy = merged[merged.length - 1][1] - merged[0][1];
+                if (bDx > 140 && bDy < -200) return _makeStrokeResult('斜钩');
+                const mid = merged.length > 2 ? merged[1] : cleanPts[Math.floor(cleanPts.length / 2)];
+                const chordX = (merged[0][0] + merged[merged.length - 1][0]) / 2;
+                if (mid[0] - chordX > 30) return _makeStrokeResult('弯钩');
+                return _makeStrokeResult('竖钩');
+             }
+             if (key === 'N') {
+                const bDx = merged[merged.length - 1][0] - merged[0][0];
+                const bDy = merged[merged.length - 1][1] - merged[0][1];
+                return Math.abs(bDy) < Math.abs(bDx) * 0.95 ? _makeStrokeResult('卧钩') : _makeStrokeResult('斜钩');
+             }
+          }
+          if (dirs.length === 2) {
+             if (key === 'HS' || key === 'HP') {
+                if (hookDx > 15 && hookDy > 15 && hookLen > 110) return _makeStrokeResult('横折提');
+                if (simp.length >= 4 && simp[2][0] < simp[1][0] - 35 && simp[3][0] > simp[2][0] + 25) return _makeStrokeResult('横撇弯钩');
+                return _makeStrokeResult('横折钩');
+             }
+             if (key === 'HN') return _makeStrokeResult('横斜钩');
+             if (key === 'SN' || key === 'PS') {
+                const bDx = merged[merged.length - 1][0] - merged[0][0];
+                const bDy = merged[merged.length - 1][1] - merged[0][1];
+                return (bDx > 140 && bDy < -200) ? _makeStrokeResult('斜钩') : _makeStrokeResult('弯钩');
+             }
+             if (key === 'SH' || key === 'ST') return _makeStrokeResult('竖弯钩');
+             if (key === 'NH') return _makeStrokeResult('卧钩');
+          }
+          if (dirs.length === 3) {
+             if (key === 'HSN') return _makeStrokeResult('横斜钩');
+             if (key === 'HSH' || key === 'HST' || key === 'HNH') return _makeStrokeResult('横折弯钩');
+             if (key === 'HPH' || key === 'HPT' || key === 'HPS' || key === 'HPN') return _makeStrokeResult('横撇弯钩');
+             if (key === 'SHS' || key === 'SHP' || key === 'SPS') return _makeStrokeResult('竖折折钩');
+          }
+          if (dirs.length >= 4) {
+             if (key === 'HSHS' || key === 'HPHS' || key === 'HSHP' || key === 'HPSN') return _makeStrokeResult('横折折折钩');
+             return _makeStrokeResult('横折弯钩');
+          }
+       } else {
+          if (dirs.length === 1) {
+             if (key === 'H') return _makeStrokeResult('横');
+             if (key === 'S') return _makeStrokeResult('竖');
+             if (key === 'P') return _makeStrokeResult('撇');
+             if (key === 'T') return _makeStrokeResult('提');
+             if (key === 'N') return _makeStrokeResult(totalLen < 195 ? '点' : '捺');
+          }
+          if (dirs.length === 2) {
+             if (key === 'HS') return _makeStrokeResult('横折');
+             if (key === 'HP') return _makeStrokeResult('横撇');
+             if (key === 'HN') return _makeStrokeResult('横斜钩');
+             if (key === 'ST') return _makeStrokeResult('竖提');
+             if (key === 'PN') return _makeStrokeResult('撇点');
+             if (key === 'SN') {
+                const dx1 = merged[1][0] - merged[0][0];
+                const dy2 = merged[2][1] - merged[1][1];
+                if (dx1 < -40 && dy2 < -130) return _makeStrokeResult('撇点');
+                return _makeStrokeResult('竖弯');
+             }
+             if (key === 'SH') {
+                let minY = Infinity, minXAtMinY = cleanPts[0][0];
+                cleanPts.forEach(p => { if (p[1] < minY) { minY = p[1]; minXAtMinY = p[0]; } });
+                const lastY = cleanPts[cleanPts.length - 1][1];
+                const cornerX = merged[1][0];
+                if (segLens[1] > 230 && lastY >= minY + 15 && (minXAtMinY - cornerX) >= 55) return _makeStrokeResult('竖弯钩');
+                return (cleanPts.length >= 6 && segLens[1] < 230) ? _makeStrokeResult('竖弯') : _makeStrokeResult('竖折');
+             }
+             if (key === 'PH' || key === 'PT') return _makeStrokeResult('撇折');
+          }
+          if (dirs.length === 3) {
+             if (key === 'HST') return _makeStrokeResult('横折提');
+             if (key === 'HSH' || key === 'HSN') return _makeStrokeResult('横折弯');
+             if (key === 'SHP') return _makeStrokeResult('竖折撇');
+             if (key === 'SHS') return _makeStrokeResult('竖折折');
+          }
+          if (dirs.length >= 4) {
+             return dirs[dirs.length - 1] === 'P' ? _makeStrokeResult('横折折撇') : _makeStrokeResult('横折折折');
           }
        }
 
-       const netDx = points[points.length - 1][0] - points[0][0];
-       const netDy = points[points.length - 1][1] - points[0][1];
-       const angleDeg = Math.atan2(netDy, netDx) * 180 / Math.PI;
-
-       if (angleDeg >= -22 && angleDeg <= 25) {
-          return { code: '横', pinyin: 'Héng', ind: 'Mendatar', label: '横 (Héng)' };
-       }
-       if (angleDeg > 25 && angleDeg < 80) {
-          return { code: '提', pinyin: 'Tí', ind: 'Naik Serong', label: '提 (Tí)' };
-       }
-       if (angleDeg >= -115 && angleDeg <= -65) {
-          return { code: '竖', pinyin: 'Shù', ind: 'Tegak', label: '竖 (Shù)' };
-       }
-       if (angleDeg < -115 && angleDeg >= -175) {
-          return { code: '撇', pinyin: 'Piě', ind: 'Serong Kiri', label: '撇 (Piě)' };
-       }
-       if (angleDeg > -65 && angleDeg < -22) {
-          return { code: '捺', pinyin: 'Nà', ind: 'Serong Kanan', label: '捺 (Nà)' };
-       }
-
-       if (netDy < 0) {
-          return netDx < 0 ? { code: '撇', pinyin: 'Piě', ind: 'Serong Kiri', label: '撇 (Piě)' } : { code: '捺', pinyin: 'Nà', ind: 'Serong Kanan', label: '捺 (Nà)' };
-       }
-       return { code: '横', pinyin: 'Héng', ind: 'Mendatar', label: '横 (Héng)' };
+       // Geometric fallback to basic strokes
+       if (netAng >= -22 && netAng <= 25) return _makeStrokeResult('横');
+       if (netAng > 25 && netAng < 80) return _makeStrokeResult('提');
+       if (netAng >= -115 && netAng <= -65) return _makeStrokeResult('竖');
+       if (netAng < -115 && netAng >= -175) return _makeStrokeResult('撇');
+       if (netAng > -65 && netAng < -22) return _makeStrokeResult(totalLen < 195 ? '点' : '捺');
+       return _makeStrokeResult(netDy < 0 ? (netDx < 0 ? '撇' : '捺') : '横');
     }
 
     function formatDurationHuman(sec) {
@@ -6245,13 +6424,22 @@
           });
        }
 
-       // 5. CHART 5: STROKE TYPE ERRORS (BIHUA)
+       // 5. CHART 5: STROKE TYPE ERRORS (32 BIHUA FROM GURATAN.PDF)
        if (canvasStroke) {
-          const strokeOrder = ['折', '钩', '撇', '竖', '横', '捺', '点', '提'];
-          const strokeLabels = ['折 Zhé', '钩 Gōu', '撇 Piě', '竖 Shù', '横 Héng', '捺 Nà', '点 Diǎn', '提 Tí'];
-          const strokeColors = ['#DC2626', '#8B5CF6', '#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#06B6D4', '#14B8A6'];
-          const strokeCounts = strokeOrder.map(code => (strokeTypeStats && strokeTypeStats[code]) ? strokeTypeStats[code].count : 0);
-          const totalStrokeErrors = strokeCounts.reduce((a, b) => a + b, 0);
+          const activeStrokes = STROKE_TYPE_CATALOG
+             .map(s => ({ ...s, count: (strokeTypeStats && strokeTypeStats[s.code]) ? strokeTypeStats[s.code].count : 0 }))
+             .filter(s => s.count > 0)
+             .sort((a, b) => b.count - a.count)
+             .slice(0, 12);
+
+          const displayStrokes = activeStrokes.length > 0
+             ? activeStrokes
+             : STROKE_TYPE_CATALOG.slice(0, 8).map(s => ({ ...s, count: 0 }));
+
+          const strokeLabels = displayStrokes.map(s => `${s.code} ${s.pinyin}`);
+          const strokeColors = displayStrokes.map(s => s.color);
+          const strokeCounts = displayStrokes.map(s => s.count);
+          const totalStrokeErrors = Object.values(strokeTypeStats || {}).reduce((acc, item) => acc + (item.count || 0), 0);
 
           const maxStrokeVal = Math.max(...strokeCounts, 5);
 
@@ -6365,16 +6553,15 @@
        let grandTotalMistakes = 0;
        let perfectCount = 0;
 
-       const strokeTypeStats = {
-          '折': { code: '折', name: '折 Zhé (Lipat / Belok)', count: 0, color: '#DC2626' },
-          '钩': { code: '钩', name: '钩 Gōu (Kait)', count: 0, color: '#8B5CF6' },
-          '撇': { code: '撇', name: '撇 Piě (Serong Kiri)', count: 0, color: '#F59E0B' },
-          '竖': { code: '竖', name: '竖 Shù (Tegak)', count: 0, color: '#10B981' },
-          '横': { code: '横', name: '横 Héng (Mendatar)', count: 0, color: '#3B82F6' },
-          '捺': { code: '捺', name: '捺 Nà (Serong Kanan)', count: 0, color: '#EC4899' },
-          '点': { code: '点', name: '点 Diǎn (Titik)', count: 0, color: '#06B6D4' },
-          '提': { code: '提', name: '提 Tí (Naik Serong)', count: 0, color: '#14B8A6' }
-       };
+       const strokeTypeStats = {};
+       STROKE_TYPE_CATALOG.forEach(s => {
+          strokeTypeStats[s.code] = {
+             code: s.code,
+             name: `${s.code} ${s.pinyin} (${s.ind})`,
+             count: 0,
+             color: s.color
+          };
+       });
 
        const repMistakesAgg = {};
        const deviceAgg = { 'Touchscreen': 0, 'Mouse': 0 };
@@ -6604,7 +6791,8 @@
           const strokeList = Object.values(strokeTypeStats).filter(s => s.count > 0).sort((a,b) => b.count - a.count);
           if (strokeList.length > 0) {
              const topS = strokeList[0];
-             elStroke.innerHTML = `<span style="color:#DC2626;">${topS.code} (${topS.name.split(' ')[1] || topS.code})</span> <small style="font-weight:600; color:var(--text-muted);">(${topS.count}x salah)</small>`;
+             const topPinyin = (STROKE_TYPE_MAP[topS.code] && STROKE_TYPE_MAP[topS.code].pinyin) || topS.code;
+             elStroke.innerHTML = `<span style="color:#DC2626;">${topS.code} (${topPinyin})</span> <small style="font-weight:600; color:var(--text-muted);">(${topS.count}x salah)</small>`;
           } else {
              elStroke.textContent = totalCompleted > 0 ? 'Tidak ada kesalahan goresan' : '-';
           }
